@@ -15,9 +15,130 @@
             background: #0f0c1b; color: #ffffff;
             font-family: 'Press Start 2P', cursive;
             display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
+            align-items: center; justify-content: flex-start;
             min-height: 100vh;
+            padding-top: 20px;
+            padding-bottom: 40px;
             transition: background 0.3s, color 0.3s;
+        }
+
+        /* ========================= */
+        /* NEW TOP HEADER & BANNERS  */
+        /* ========================= */
+        .site-header {
+            width: min(920px, 92%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* BIG "NEW RELEASE" BANNER */
+        .new-release-banner {
+            position: relative;
+            width: 100%;
+            min-height: 190px;
+            background: linear-gradient(135deg, #25193d 0%, #181524 60%, #3a1612 100%);
+            background-size: cover;
+            background-position: center;
+            border: 4px solid #ff4500;
+            box-shadow: 6px 6px 0px #000;
+            padding: 22px 24px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: #ffffff;
+            transition: transform 0.2s, border-color 0.2s;
+            overflow: hidden;
+        }
+
+        .new-release-banner:hover {
+            transform: translate(-3px, -3px);
+            border-color: #ffd700;
+        }
+
+        .release-badge {
+            display: inline-block;
+            align-self: flex-start;
+            background: #ff4500;
+            color: #ffffff;
+            font-size: 9px;
+            padding: 6px 10px;
+            border: 2px solid #000;
+            box-shadow: 3px 3px 0px #000;
+            margin-bottom: 12px;
+        }
+
+        .release-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .release-text {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .release-title {
+            font-size: 18px;
+            color: #ffd700;
+            text-shadow: 3px 3px 0px #000;
+            margin: 0 0 10px 0;
+            line-height: 1.4;
+        }
+
+        .release-desc {
+            font-size: 9px;
+            color: #d4cde8;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .release-thumb {
+            width: 180px;
+            height: 105px;
+            object-fit: cover;
+            border: 3px solid #3d355c;
+            box-shadow: 4px 4px 0px #000;
+            background: #0b0a10;
+            flex-shrink: 0;
+        }
+
+        /* SMALL AD BANNER BELOW */
+        .ad-banner-slot {
+            width: min(728px, 100%);
+            background: #181524;
+            border: 3px solid #3d355c;
+            box-shadow: 4px 4px 0px #000;
+            padding: 8px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .ad-label {
+            display: block;
+            font-size: 6px;
+            color: #7a7294;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .ad-banner-slot a {
+            display: block;
+            line-height: 0;
+        }
+
+        .ad-banner-img {
+            width: 100%;
+            max-height: 90px;
+            object-fit: cover;
+            border: 2px solid #29233d;
         }
 
         h1 { 
@@ -341,13 +462,15 @@
         body.theme-red .mode-card,
         body.theme-red .settings-panel,
         body.theme-red .settings-tab,
-        body.theme-red .category-button {
+        body.theme-red .category-button,
+        body.theme-red .ad-banner-slot {
             background: #321010;
         }
 
         body.theme-red .mode-card,
         body.theme-red .top-nav a,
-        body.theme-red .category-button {
+        body.theme-red .category-button,
+        body.theme-red .ad-banner-slot {
             border-color: #7a2222;
         }
 
@@ -360,7 +483,8 @@
         body.theme-pink .mode-card,
         body.theme-pink .settings-panel,
         body.theme-pink .settings-tab,
-        body.theme-pink .category-button {
+        body.theme-pink .category-button,
+        body.theme-pink .ad-banner-slot {
             background: #35152a;
         }
 
@@ -371,7 +495,8 @@
 
         body.theme-pink .login-box,
         body.theme-pink .settings-panel,
-        body.theme-pink .settings-tab {
+        body.theme-pink .settings-tab,
+        body.theme-pink .new-release-banner {
             border-color: #ff69b4;
         }
 
@@ -384,7 +509,8 @@
         body.theme-blue .mode-card,
         body.theme-blue .settings-panel,
         body.theme-blue .settings-tab,
-        body.theme-blue .category-button {
+        body.theme-blue .category-button,
+        body.theme-blue .ad-banner-slot {
             background: #10243a;
         }
 
@@ -395,7 +521,8 @@
 
         body.theme-blue .login-box,
         body.theme-blue .settings-panel,
-        body.theme-blue .settings-tab {
+        body.theme-blue .settings-tab,
+        body.theme-blue .new-release-banner {
             border-color: #38aaff;
         }
 
@@ -408,7 +535,8 @@
         body.theme-green .mode-card,
         body.theme-green .settings-panel,
         body.theme-green .settings-tab,
-        body.theme-green .category-button {
+        body.theme-green .category-button,
+        body.theme-green .ad-banner-slot {
             background: #0e2b1d;
         }
 
@@ -419,7 +547,8 @@
 
         body.theme-green .login-box,
         body.theme-green .settings-panel,
-        body.theme-green .settings-tab {
+        body.theme-green .settings-tab,
+        body.theme-green .new-release-banner {
             border-color: #35d07f;
         }
 
@@ -479,6 +608,41 @@
 </head>
 
 <body>
+
+    <!-- ========================================== -->
+    <!-- TOP HEADER: BIG NEW RELEASE + SMALL AD     -->
+    <!-- ========================================== -->
+    <header class="site-header">
+
+        <!-- 1. BIG NEW RELEASE BANNER (Change href, title, text & img src anytime) -->
+        <a href="campfire.html" class="new-release-banner" id="new-release-banner">
+            <span class="release-badge">🔥 NEW RELEASE</span>
+            <div class="release-content">
+                <div class="release-text">
+                    <h2 class="release-title">SUNSET VALLEY 3D</h2>
+                    <p class="release-desc">EXPLORE THE NEW 3D SUNSET WORLD, TALK WITH VILLAGERS &amp; ROAM THE FOREST! CLICK TO PLAY NOW &gt;</p>
+                </div>
+                <!-- Replace src with your banner screenshot (e.g. "banner.png") -->
+                <img
+                    class="release-thumb"
+                    src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='210' viewBox='0 0 360 210'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%231b1938'/><stop offset='55%' stop-color='%238e3b5c'/><stop offset='100%' stop-color='%23ff7b39'/></linearGradient></defs><rect width='360' height='210' fill='url(%23g)'/><circle cx='180' cy='125' r='34' fill='%23fff1b8' opacity='0.9'/><polygon points='0,210 70,130 145,210' fill='%231e2b22'/><polygon points='210,210 290,120 360,210' fill='%2316211a'/><rect y='175' width='360' height='35' fill='%23121a15'/><text x='180' y='197' fill='%23ffd700' font-family='monospace' font-size='14' font-weight='bold' text-anchor='middle'>IMAGE PLACEHOLDER</text></svg>"
+                    alt="New Release Preview">
+            </div>
+        </a>
+
+        <!-- 2. SMALL AD BANNER BELOW (Change href & img src whenever you want) -->
+        <div class="ad-banner-slot" id="small-ad-banner">
+            <span class="ad-label">ADVERTISEMENT</span>
+            <a href="#" target="_blank" rel="noopener">
+                <!-- Replace src with your 728x90 ad image (e.g. "ad-banner.png") -->
+                <img
+                    class="ad-banner-img"
+                    src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='728' height='90' viewBox='0 0 728 90'><rect width='728' height='90' fill='%23120f1d'/><rect x='4' y='4' width='720' height='82' fill='none' stroke='%233d355c' stroke-width='2' stroke-dasharray='8 6'/><text x='364' y='42' fill='%23ff4500' font-family='monospace' font-size='18' font-weight='bold' text-anchor='middle'>AD BANNER PLACEHOLDER (728 x 90)</text><text x='364' y='64' fill='%239b92b8' font-family='monospace' font-size='12' text-anchor='middle'>SWAP THIS IMAGE SRC IN INDEX.HTML ANYTIME</text></svg>"
+                    alt="Ad Banner Placeholder">
+            </a>
+        </div>
+
+    </header>
 
     <h1>NET GAMES</h1>
 
@@ -560,7 +724,7 @@
             <div style="font-size: 10px; color: #ffa861; margin-top:10px;">SUMMER SMASH</div>
         </a>
 
-          <a href="campfire.html" class="mode-card" data-category="adventure">
+        <a href="campfire.html" class="mode-card" data-category="adventure">
             <div style="font-size: 30px;">⛺</div>
             <div style="font-size: 10px; color: #00b4d8; margin-top:10px;">COZY CAMP</div>
         </a>
@@ -591,7 +755,7 @@
         <!-- PUZZLE -->
         <a href="fakeword.html" class="mode-card" data-category="puzzle">
             <div style="font-size: 30px;">📝</div>
-            <div style="font-size: 10px; color: ##0090b8; margin-top:10px;">MACROHARD WORD</div>
+            <div style="font-size: 10px; color: #0090b8; margin-top:10px;">MACROHARD WORD</div>
         </a>
 
         <!-- OTHER -->
