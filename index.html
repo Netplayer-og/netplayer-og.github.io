@@ -23,15 +23,14 @@
         }
 
         /* ========================= */
-        /* NEW TOP HEADER & BANNERS  */
+        /* TOP NEW RELEASE HEADER    */
         /* ========================= */
         .site-header {
             width: min(920px, 92%);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 14px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         /* BIG "NEW RELEASE" BANNER */
@@ -110,7 +109,14 @@
             flex-shrink: 0;
         }
 
-        /* SMALL AD BANNER BELOW */
+        /* BOTTOM AD BANNER */
+        .site-footer {
+            width: min(920px, 92%);
+            display: flex;
+            justify-content: center;
+            margin-top: 32px;
+        }
+
         .ad-banner-slot {
             width: min(728px, 100%);
             background: #181524;
@@ -610,37 +616,25 @@
 <body>
 
     <!-- ========================================== -->
-    <!-- TOP HEADER: BIG NEW RELEASE + SMALL AD     -->
+    <!-- TOP HEADER: BIG NEW RELEASE BANNER         -->
     <!-- ========================================== -->
     <header class="site-header">
 
-        <!-- 1. BIG NEW RELEASE BANNER (Change href, title, text & img src anytime) -->
-        <a href="campfire.html" class="new-release-banner" id="new-release-banner">
+        <!-- BIG NEW RELEASE BANNER (Change href, title, text & img src anytime) -->
+        <a href="sunset3d.html" class="new-release-banner" id="new-release-banner">
             <span class="release-badge">🔥 NEW RELEASE</span>
             <div class="release-content">
                 <div class="release-text">
-                    <h2 class="release-title">SUNSET VALLEY 3D</h2>
-                    <p class="release-desc">EXPLORE THE NEW 3D SUNSET WORLD, TALK WITH VILLAGERS &amp; ROAM THE FOREST! CLICK TO PLAY NOW &gt;</p>
+                    <h2 class="release-title">SUNSET 3D</h2>
+                    <p class="release-desc">WALK THROUGH THE SUNSET VALLEY, VISIT CABINS, TALK WITH VILLAGERS &amp; EXPLORE THE FOREST! CLICK TO PLAY NOW &gt;</p>
                 </div>
-                <!-- Replace src with your banner screenshot (e.g. "banner.png") -->
+                <!-- Replace src with your banner screenshot (e.g. "sunset3d-banner.png") -->
                 <img
                     class="release-thumb"
                     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='210' viewBox='0 0 360 210'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%231b1938'/><stop offset='55%' stop-color='%238e3b5c'/><stop offset='100%' stop-color='%23ff7b39'/></linearGradient></defs><rect width='360' height='210' fill='url(%23g)'/><circle cx='180' cy='125' r='34' fill='%23fff1b8' opacity='0.9'/><polygon points='0,210 70,130 145,210' fill='%231e2b22'/><polygon points='210,210 290,120 360,210' fill='%2316211a'/><rect y='175' width='360' height='35' fill='%23121a15'/><text x='180' y='197' fill='%23ffd700' font-family='monospace' font-size='14' font-weight='bold' text-anchor='middle'>IMAGE PLACEHOLDER</text></svg>"
-                    alt="New Release Preview">
+                    alt="Sunset 3D Preview">
             </div>
         </a>
-
-        <!-- 2. SMALL AD BANNER BELOW (Change href & img src whenever you want) -->
-        <div class="ad-banner-slot" id="small-ad-banner">
-            <span class="ad-label">ADVERTISEMENT</span>
-            <a href="#" target="_blank" rel="noopener">
-                <!-- Replace src with your 728x90 ad image (e.g. "ad-banner.png") -->
-                <img
-                    class="ad-banner-img"
-                    src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='728' height='90' viewBox='0 0 728 90'><rect width='728' height='90' fill='%23120f1d'/><rect x='4' y='4' width='720' height='82' fill='none' stroke='%233d355c' stroke-width='2' stroke-dasharray='8 6'/><text x='364' y='42' fill='%23ff4500' font-family='monospace' font-size='18' font-weight='bold' text-anchor='middle'>AD BANNER PLACEHOLDER (728 x 90)</text><text x='364' y='64' fill='%239b92b8' font-family='monospace' font-size='12' text-anchor='middle'>SWAP THIS IMAGE SRC IN INDEX.HTML ANYTIME</text></svg>"
-                    alt="Ad Banner Placeholder">
-            </a>
-        </div>
 
     </header>
 
@@ -771,6 +765,22 @@
         </a>
 
     </div>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM AD BANNER PLACEHOLDER               -->
+    <!-- ========================================== -->
+    <footer class="site-footer">
+        <div class="ad-banner-slot" id="small-ad-banner">
+            <span class="ad-label">ADVERTISEMENT</span>
+            <a href="#" target="_blank" rel="noopener">
+                <!-- Replace src with your ad image (e.g. "ad-banner.png") -->
+                <img
+                    class="ad-banner-img"
+                    src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='728' height='90' viewBox='0 0 728 90'><rect width='728' height='90' fill='%23120f1d'/><rect x='4' y='4' width='720' height='82' fill='none' stroke='%233d355c' stroke-width='2' stroke-dasharray='8 6'/><text x='364' y='42' fill='%23ff4500' font-family='monospace' font-size='18' font-weight='bold' text-anchor='middle'>AD BANNER PLACEHOLDER (728 x 90)</text><text x='364' y='64' fill='%239b92b8' font-family='monospace' font-size='12' text-anchor='middle'>SWAP THIS IMAGE SRC IN INDEX.HTML ANYTIME</text></svg>"
+                    alt="Ad Banner Placeholder">
+            </a>
+        </div>
+    </footer>
 
 
     <!-- SETTINGS TAB -->
