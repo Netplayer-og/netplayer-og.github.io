@@ -3,6 +3,7 @@
 <head>
     <link rel="icon" type="image/jpeg" href="favicon.jpg">
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Net Games - WOWIE</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 
@@ -10,72 +11,113 @@
      crossorigin="anonymous"></script>
 
     <style>
+        :root {
+            --bg: #0d0a18;
+            --bg-grid: rgba(255, 255, 255, 0.03);
+            --surface: #171326;
+            --surface-2: #221c38;
+            --border: #463c6e;
+            --accent: #ff4500;
+            --accent-2: #ffd700;
+            --text: #ffffff;
+            --muted: #b2a8d1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            margin: 0; padding: 0;
-            background: #0f0c1b; color: #ffffff;
+            margin: 0;
+            padding: 22px 0 48px;
+            background-color: var(--bg);
+            background-image:
+                linear-gradient(var(--bg-grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text);
             font-family: 'Press Start 2P', cursive;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: flex-start;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             min-height: 100vh;
-            padding-top: 20px;
-            padding-bottom: 40px;
-            transition: background 0.3s, color 0.3s;
+            transition: background-color 0.3s, color 0.3s;
+            position: relative;
+        }
+
+        /* Subtle CRT scanline overlay */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0) 0px,
+                rgba(0, 0, 0, 0) 2px,
+                rgba(0, 0, 0, 0.14) 3px,
+                rgba(0, 0, 0, 0.14) 4px
+            );
+            z-index: 9999;
         }
 
         /* ========================= */
         /* TOP NEW RELEASE HEADER    */
         /* ========================= */
         .site-header {
-            width: min(920px, 92%);
+            width: min(960px, 92%);
             display: flex;
             flex-direction: column;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
-        /* BIG "NEW RELEASE" BANNER */
         .new-release-banner {
             position: relative;
             width: 100%;
-            min-height: 190px;
-            background: linear-gradient(135deg, #25193d 0%, #181524 60%, #3a1612 100%);
-            background-size: cover;
-            background-position: center;
-            border: 4px solid #ff4500;
-            box-shadow: 6px 6px 0px #000;
-            padding: 22px 24px;
-            box-sizing: border-box;
+            min-height: 185px;
+            background: linear-gradient(135deg, #271a42 0%, var(--surface) 58%, #3c1714 100%);
+            border: 4px solid var(--accent);
+            box-shadow: 0 0 0 2px #000, 7px 7px 0 #000;
+            padding: 20px 24px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             text-decoration: none;
-            color: #ffffff;
-            transition: transform 0.2s, border-color 0.2s;
+            color: var(--text);
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
             overflow: hidden;
         }
 
         .new-release-banner:hover {
             transform: translate(-3px, -3px);
-            border-color: #ffd700;
+            border-color: var(--accent-2);
+            box-shadow: 0 0 0 2px #000, 10px 10px 0 #000;
+        }
+
+        .new-release-banner:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0 0 0 2px #000, 3px 3px 0 #000;
         }
 
         .release-badge {
             display: inline-block;
             align-self: flex-start;
-            background: #ff4500;
+            background: var(--accent);
             color: #ffffff;
             font-size: 9px;
             padding: 6px 10px;
             border: 2px solid #000;
-            box-shadow: 3px 3px 0px #000;
+            box-shadow: 3px 3px 0 #000;
             margin-bottom: 12px;
+            letter-spacing: 0.5px;
         }
 
         .release-content {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 18px;
+            gap: 20px;
             flex-wrap: wrap;
         }
 
@@ -86,51 +128,457 @@
 
         .release-title {
             font-size: 18px;
-            color: #ffd700;
-            text-shadow: 3px 3px 0px #000;
+            color: var(--accent-2);
+            text-shadow: 3px 3px 0 #000;
             margin: 0 0 10px 0;
             line-height: 1.4;
         }
 
         .release-desc {
             font-size: 9px;
-            color: #d4cde8;
+            color: #dcd5f0;
             line-height: 1.7;
             margin: 0;
         }
 
         .release-thumb {
-            width: 180px;
-            height: 105px;
+            width: 195px;
+            height: 110px;
             object-fit: cover;
-            border: 3px solid #3d355c;
-            box-shadow: 4px 4px 0px #000;
+            border: 3px solid var(--border);
+            box-shadow: 4px 4px 0 #000;
             background: #0b0a10;
             flex-shrink: 0;
         }
 
-        /* BOTTOM AD BANNER */
-        .site-footer {
-            width: min(920px, 92%);
+        /* ========================= */
+        /* ARCADE MARQUEE TITLE      */
+        /* ========================= */
+        .marquee-wrap {
+            text-align: center;
+            margin-bottom: 18px;
+            padding: 12px 26px;
+            background: var(--surface);
+            border: 4px solid var(--border);
+            box-shadow: inset 0 0 0 3px #000, 6px 6px 0 #000;
+        }
+
+        h1 {
+            font-size: clamp(22px, 4vw, 34px);
+            color: var(--accent);
+            text-shadow: 3px 3px 0 #000, 0 0 14px rgba(255, 69, 0, 0.35);
+            margin: 0 0 8px 0;
+            letter-spacing: 2px;
+        }
+
+        .marquee-sub {
+            font-size: 8px;
+            color: var(--accent-2);
+            letter-spacing: 1.5px;
+            animation: blinkPrompt 1.4s steps(2, start) infinite;
+        }
+
+        @keyframes blinkPrompt {
+            50% { opacity: 0.45; }
+        }
+
+        /* ========================= */
+        /* ARCADE 3D BEVEL BUTTONS   */
+        /* ========================= */
+        .top-nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 0 12px;
+        }
+
+        .top-nav a {
+            font-family: inherit;
+            font-size: 8px;
+            color: #ffffff;
+            background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+            border: 3px solid var(--border);
+            border-top-color: #6a5ca0;
+            border-left-color: #6a5ca0;
+            padding: 11px 14px;
+            text-decoration: none;
+            box-shadow: 4px 4px 0 #000;
+            transition: transform 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+        }
+
+        .top-nav a:hover {
+            transform: translate(-2px, -2px);
+            border-color: var(--accent);
+            color: var(--accent-2);
+            box-shadow: 6px 6px 0 #000;
+        }
+
+        .top-nav a:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #000;
+        }
+
+        /* ========================= */
+        /* PLAYER CABINET LOGIN      */
+        /* ========================= */
+        .login-box {
+            background: var(--surface);
+            border: 3px solid var(--accent);
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            box-shadow: inset 0 0 0 2px #000, 5px 5px 0 #000;
+            text-align: center;
+            width: min(480px, 92%);
+        }
+
+        .login-status {
+            font-size: 8px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .login-controls {
+            margin-top: 10px;
             display: flex;
             justify-content: center;
-            margin-top: 32px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            font-family: inherit;
+            padding: 9px 10px;
+            font-size: 8px;
+            background: #090711;
+            border: 2px solid var(--border);
+            color: #fff;
+            outline: none;
+            min-width: 180px;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-2);
+        }
+
+        .btn-login {
+            font-family: inherit;
+            padding: 9px 14px;
+            font-size: 8px;
+            background: var(--accent);
+            color: #ffffff;
+            border: 2px solid #000;
+            box-shadow: 3px 3px 0 #000;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+        }
+
+        .btn-login:hover {
+            background: #ff6229;
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 #000;
+        }
+
+        .btn-login:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #000;
+        }
+
+        /* QUESTS TOKEN BUTTON */
+        .quests-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(180deg, #352910 0%, #1c1508 100%);
+            border: 3px solid var(--accent-2);
+            color: var(--accent-2);
+            padding: 10px 16px;
+            font-size: 9px;
+            text-decoration: none;
+            box-shadow: 4px 4px 0 #000;
+            margin-bottom: 20px;
+            transition: transform 0.12s, box-shadow 0.12s, background 0.15s;
+        }
+
+        .quests-button:hover {
+            transform: translate(-2px, -2px);
+            background: linear-gradient(180deg, #4b3a16 0%, #261d0a 100%);
+            box-shadow: 6px 6px 0 #000;
+        }
+
+        .quests-button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #000;
+        }
+
+        /* ========================= */
+        /* CATEGORY BAR (CARTRIDGE)  */
+        /* ========================= */
+        .category-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 24px;
+            padding: 10px 14px;
+            background: rgba(10, 8, 18, 0.7);
+            border: 2px solid var(--border);
+            box-shadow: 4px 4px 0 #000;
+            max-width: 92%;
+        }
+
+        .category-button {
+            font-family: inherit;
+            font-size: 7px;
+            color: var(--muted);
+            background: var(--surface);
+            border: 2px solid var(--border);
+            padding: 9px 12px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 #000;
+            transition: all 0.12s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .category-button::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: #463c6e;
+            display: inline-block;
+        }
+
+        .category-button:hover {
+            transform: translate(-2px, -2px);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .category-button.active {
+            border-color: var(--accent);
+            color: #ffffff;
+            background: var(--surface-2);
+            box-shadow: 2px 2px 0 #000;
+        }
+
+        .category-button.active::before {
+            background: var(--accent-2);
+            box-shadow: 0 0 6px var(--accent-2);
+        }
+
+        /* ========================= */
+        /* ARCADE GAME CARDS GRID    */
+        /* ========================= */
+        .modes-container {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: min(1180px, 95%);
+            padding: 0 10px;
+            transition: all 0.25s;
+        }
+
+        .mode-card {
+            --card-accent: var(--accent);
+            background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+            border: 3px solid var(--border);
+            border-top: 5px solid var(--card-accent);
+            width: 215px;
+            padding: 10px;
+            text-decoration: none;
+            color: #ffffff;
+            box-shadow: 6px 6px 0 #000;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .mode-card:hover {
+            transform: translate(-3px, -4px);
+            border-color: var(--card-accent);
+            box-shadow: 9px 9px 0 #000;
+        }
+
+        .mode-card:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #000;
+        }
+
+        .mode-card.hidden {
+            display: none;
+        }
+
+        /* Top cartridge bar */
+        .card-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 6px;
+            color: var(--muted);
+            letter-spacing: 0.5px;
+        }
+
+        .card-led {
+            width: 7px;
+            height: 7px;
+            background: var(--card-accent);
+            box-shadow: 0 0 6px var(--card-accent);
+            flex-shrink: 0;
+        }
+
+        /* Image link slot */
+        .card-thumb-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #090711;
+            border: 3px solid #000;
+            outline: 2px solid #2e274a;
+            overflow: hidden;
+        }
+
+        .card-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            image-rendering: pixelated;
+            transition: transform 0.25s ease;
+        }
+
+        .mode-card:hover .card-thumb {
+            transform: scale(1.06);
+        }
+
+        .card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+            padding: 2px 2px 4px;
+            flex: 1;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 9px;
+            color: var(--card-accent);
+            text-shadow: 2px 2px 0 #000;
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        .card-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 7px;
+            color: #ffffff;
+            background: #0d0a18;
+            border: 2px solid #2e274a;
+            padding: 6px 8px;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .mode-card:hover .card-cta {
+            background: var(--card-accent);
+            border-color: #000;
+            color: #000;
+        }
+
+        /* ========================= */
+        /* FORMAT SETTINGS           */
+        /* ========================= */
+        body.format-small .mode-card {
+            width: 160px;
+            padding: 8px;
+            gap: 7px;
+        }
+
+        body.format-small .card-title {
+            font-size: 7px;
+        }
+
+        body.format-small .card-cta {
+            font-size: 6px;
+            padding: 4px 6px;
+        }
+
+        body.format-large .mode-card {
+            width: 265px;
+            padding: 14px;
+            gap: 12px;
+        }
+
+        body.format-large .card-title {
+            font-size: 11px;
+        }
+
+        body.format-large .card-cta {
+            font-size: 8px;
+            padding: 8px 10px;
+        }
+
+        body.format-vertical .modes-container {
+            flex-direction: column;
+            align-items: center;
+            flex-wrap: nowrap;
+        }
+
+        body.format-vertical .mode-card {
+            width: min(620px, 94%);
+            flex-direction: row;
+            align-items: center;
+            border-top: 3px solid var(--border);
+            border-left: 6px solid var(--card-accent);
+            padding: 10px 12px;
+        }
+
+        body.format-vertical .card-topbar {
+            display: none;
+        }
+
+        body.format-vertical .card-thumb-wrap {
+            width: 135px;
+            flex-shrink: 0;
+        }
+
+        body.format-vertical .card-body {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        /* ========================= */
+        /* BOTTOM AD BANNER          */
+        /* ========================= */
+        .site-footer {
+            width: min(960px, 92%);
+            display: flex;
+            justify-content: center;
+            margin-top: 36px;
         }
 
         .ad-banner-slot {
             width: min(728px, 100%);
-            background: #181524;
-            border: 3px solid #3d355c;
-            box-shadow: 4px 4px 0px #000;
+            background: var(--surface);
+            border: 3px solid var(--border);
+            box-shadow: 5px 5px 0 #000;
             padding: 8px;
-            box-sizing: border-box;
             text-align: center;
         }
 
         .ad-label {
             display: block;
             font-size: 6px;
-            color: #7a7294;
+            color: var(--muted);
             margin-bottom: 6px;
             letter-spacing: 1px;
         }
@@ -147,231 +595,28 @@
             border: 2px solid #29233d;
         }
 
-        h1 { 
-            font-size: 30px; 
-            color: #ff4500; 
-            text-shadow: 4px 4px 0px #000; 
-            margin-bottom: 15px; 
-        }
-
-        /* TOP BUTTONS */
-        .top-nav {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .top-nav a {
-            font-family: 'Press Start 2P', cursive;
-            font-size: 8px;
-            color: white;
-            background: #181524;
-            border: 3px solid #3d355c;
-            padding: 10px 12px;
-            text-decoration: none;
-            box-shadow: 3px 3px 0px #000;
-            transition: all 0.2s;
-        }
-
-        .top-nav a:hover {
-            transform: translate(-2px, -2px);
-            border-color: #ff4500;
-            color: #ff4500;
-        }
-
-        .login-box {
-            background: #181524; 
-            border: 3px solid #ff4500; 
-            padding: 15px;
-            margin-bottom: 25px; 
-            box-shadow: 4px 4px 0px #000; 
-            text-align: center;
-        }
-
-        input[type="text"] {
-            font-family: 'Press Start 2P', cursive; 
-            padding: 8px; 
-            font-size: 8px;
-            background: #0b0a10; 
-            border: 2px solid #332d4a; 
-            color: #fff; 
-            margin-right: 5px;
-        }
-
-        .btn-login {
-            font-family: 'Press Start 2P', cursive; 
-            padding: 8px 12px; 
-            font-size: 8px;
-            background: #ff4500; 
-            color: white; 
-            border: none; 
-            cursor: pointer;
-        }
-
-        /* QUESTS SMALL BUTTON */
-        .quests-button {
-            display: inline-block;
-            background: #181524;
-            border: 3px solid #ffd700;
-            color: #ffd700;
-            padding: 9px 14px;
-            font-size: 8px;
-            text-decoration: none;
-            box-shadow: 3px 3px 0px #000;
-            margin-bottom: 15px;
-            transition: all 0.2s;
-        }
-
-        .quests-button:hover {
-            transform: translate(-2px, -2px);
-            background: #29213d;
-        }
-
         /* ========================= */
-        /* CATEGORY BAR */
+        /* SETTINGS SIDE BAR         */
         /* ========================= */
-
-        .category-bar {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            justify-content: center;
-            margin-bottom: 20px;
-            padding: 0 15px;
-        }
-
-        .category-button {
-            font-family: 'Press Start 2P', cursive;
-            font-size: 7px;
-            color: white;
-            background: #181524;
-            border: 3px solid #3d355c;
-            padding: 9px 11px;
-            cursor: pointer;
-            box-shadow: 3px 3px 0px #000;
-            transition: all 0.2s;
-        }
-
-        .category-button:hover {
-            transform: translate(-2px, -2px);
-            border-color: #ff4500;
-            color: #ff4500;
-        }
-
-        .category-button.active {
-            border-color: #ff4500;
-            color: #ff4500;
-            background: #29213d;
-        }
-
-        /* GAME MODES GRID */
-        .modes-container {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
-            width: 100%;
-            max-width: none;
-            box-sizing: border-box;
-            padding: 0 20px;
-            transition: all 0.3s;
-        }
-
-        /* NORMAL GAME CARD */
-        .mode-card {
-            background: #1c182d;
-            border: 4px solid #3d355c;
-            padding: 15px;
-            width: 180px;
-            text-align: center;
-            cursor: pointer;
-            text-decoration: none;
-            color: white;
-            box-shadow: 5px 5px 0px #000;
-            transition: all 0.2s;
-            box-sizing: border-box;
-        }
-
-        .mode-card:hover {
-            transform: translate(-2px, -2px);
-            border-color: #ff4500;
-        }
-
-        /* HIDDEN CATEGORY CARDS */
-        .mode-card.hidden {
-            display: none;
-        }
-
-
-        /* ========================= */
-        /* FORMAT SETTINGS */
-        /* ========================= */
-
-        /* SMALL */
-        body.format-small .mode-card {
-            width: 135px;
-            padding: 10px;
-        }
-
-        body.format-small .mode-card div:first-child {
-            font-size: 22px !important;
-        }
-
-        body.format-small .mode-card div:last-child {
-            font-size: 7px !important;
-        }
-
-        /* LARGE */
-        body.format-large .mode-card {
-            width: 230px;
-            padding: 22px;
-        }
-
-        body.format-large .mode-card div:first-child {
-            font-size: 42px !important;
-        }
-
-        body.format-large .mode-card div:last-child {
-            font-size: 11px !important;
-        }
-
-        /* VERTICAL */
-        body.format-vertical .modes-container {
-            flex-direction: column;
-            align-items: center;
-            flex-wrap: nowrap;
-        }
-
-        body.format-vertical .mode-card {
-            width: min(500px, 90%);
-        }
-
-
-        /* ========================= */
-        /* SETTINGS SIDE BAR */
-        /* ========================= */
-
         .settings-tab {
             position: fixed;
             right: 0;
             top: 50%;
             transform: translateY(-50%);
-            background: #181524;
-            border: 3px solid #ff4500;
+            background: var(--surface);
+            border: 3px solid var(--accent);
             border-right: none;
             padding: 14px 10px;
-            color: white;
+            color: #ffffff;
             font-size: 9px;
             cursor: pointer;
             z-index: 1001;
-            box-shadow: -3px 3px 0px #000;
+            box-shadow: -4px 4px 0 #000;
             writing-mode: vertical-rl;
         }
 
         .settings-tab:hover {
-            color: #ff4500;
+            color: var(--accent-2);
         }
 
         .settings-panel {
@@ -380,12 +625,11 @@
             top: 0;
             width: 280px;
             height: 100vh;
-            background: #181524;
-            border-left: 4px solid #ff4500;
-            box-shadow: -6px 0px 0px #000;
+            background: var(--surface);
+            border-left: 4px solid var(--accent);
+            box-shadow: -6px 0 0 #000;
             z-index: 1000;
-            transition: right 0.3s ease;
-            box-sizing: border-box;
+            transition: right 0.25s ease;
             padding: 25px 20px;
             overflow-y: auto;
         }
@@ -395,47 +639,46 @@
         }
 
         .settings-title {
-            font-size: 16px;
-            color: #ff4500;
-            margin-bottom: 25px;
+            font-size: 15px;
+            color: var(--accent);
+            margin-bottom: 24px;
             text-shadow: 3px 3px #000;
         }
 
         .settings-section {
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
 
         .settings-label {
-            font-size: 9px;
-            color: #aaa;
+            font-size: 8px;
+            color: var(--muted);
             display: block;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .setting-option {
             width: 100%;
-            box-sizing: border-box;
-            padding: 12px;
+            padding: 11px;
             margin-bottom: 8px;
-            background: #0f0c1b;
-            color: white;
-            border: 2px solid #3d355c;
+            background: var(--bg);
+            color: #ffffff;
+            border: 2px solid var(--border);
             font-family: inherit;
             font-size: 8px;
             cursor: pointer;
             text-align: left;
-            transition: 0.2s;
+            transition: 0.15s;
         }
 
         .setting-option:hover {
-            border-color: #ff4500;
+            border-color: var(--accent);
             transform: translateX(-3px);
         }
 
         .setting-option.selected {
-            border-color: #ff4500;
-            background: #29213d;
-            color: #ff4500;
+            border-color: var(--accent);
+            background: var(--surface-2);
+            color: var(--accent-2);
         }
 
         .close-settings {
@@ -444,215 +687,104 @@
             right: 15px;
             background: none;
             border: none;
-            color: white;
+            color: #ffffff;
             font-size: 18px;
             cursor: pointer;
             font-family: inherit;
         }
 
         .close-settings:hover {
-            color: #ff4500;
+            color: var(--accent);
         }
 
-
         /* ========================= */
-        /* THEMES */
+        /* THEMES                    */
         /* ========================= */
-
         body.theme-red {
-            background: #210707;
-        }
-
-        body.theme-red .login-box,
-        body.theme-red .top-nav a,
-        body.theme-red .mode-card,
-        body.theme-red .settings-panel,
-        body.theme-red .settings-tab,
-        body.theme-red .category-button,
-        body.theme-red .ad-banner-slot {
-            background: #321010;
-        }
-
-        body.theme-red .mode-card,
-        body.theme-red .top-nav a,
-        body.theme-red .category-button,
-        body.theme-red .ad-banner-slot {
-            border-color: #7a2222;
+            --bg: #210707;
+            --surface: #321010;
+            --surface-2: #441616;
+            --border: #7a2222;
+            --accent: #ff4500;
+            --accent-2: #ffd700;
         }
 
         body.theme-pink {
-            background: #210d1a;
-        }
-
-        body.theme-pink .login-box,
-        body.theme-pink .top-nav a,
-        body.theme-pink .mode-card,
-        body.theme-pink .settings-panel,
-        body.theme-pink .settings-tab,
-        body.theme-pink .category-button,
-        body.theme-pink .ad-banner-slot {
-            background: #35152a;
-        }
-
-        body.theme-pink h1,
-        body.theme-pink .settings-title {
-            color: #ff69b4;
-        }
-
-        body.theme-pink .login-box,
-        body.theme-pink .settings-panel,
-        body.theme-pink .settings-tab,
-        body.theme-pink .new-release-banner {
-            border-color: #ff69b4;
+            --bg: #210d1a;
+            --surface: #35152a;
+            --surface-2: #491d3a;
+            --border: #87396c;
+            --accent: #ff69b4;
+            --accent-2: #ffe066;
         }
 
         body.theme-blue {
-            background: #071525;
-        }
-
-        body.theme-blue .login-box,
-        body.theme-blue .top-nav a,
-        body.theme-blue .mode-card,
-        body.theme-blue .settings-panel,
-        body.theme-blue .settings-tab,
-        body.theme-blue .category-button,
-        body.theme-blue .ad-banner-slot {
-            background: #10243a;
-        }
-
-        body.theme-blue h1,
-        body.theme-blue .settings-title {
-            color: #38aaff;
-        }
-
-        body.theme-blue .login-box,
-        body.theme-blue .settings-panel,
-        body.theme-blue .settings-tab,
-        body.theme-blue .new-release-banner {
-            border-color: #38aaff;
+            --bg: #071525;
+            --surface: #10243a;
+            --surface-2: #173454;
+            --border: #2c5b8c;
+            --accent: #38aaff;
+            --accent-2: #ffd700;
         }
 
         body.theme-green {
-            background: #071c12;
+            --bg: #071c12;
+            --surface: #0e2b1d;
+            --surface-2: #15402b;
+            --border: #286e4b;
+            --accent: #35d07f;
+            --accent-2: #ffe066;
         }
-
-        body.theme-green .login-box,
-        body.theme-green .top-nav a,
-        body.theme-green .mode-card,
-        body.theme-green .settings-panel,
-        body.theme-green .settings-tab,
-        body.theme-green .category-button,
-        body.theme-green .ad-banner-slot {
-            background: #0e2b1d;
-        }
-
-        body.theme-green h1,
-        body.theme-green .settings-title {
-            color: #35d07f;
-        }
-
-        body.theme-green .login-box,
-        body.theme-green .settings-panel,
-        body.theme-green .settings-tab,
-        body.theme-green .new-release-banner {
-            border-color: #35d07f;
-        }
-
 
         /* ========================= */
-        /* FONTS */
+        /* FONTS                     */
         /* ========================= */
-
-        body.font-press {
-            font-family: 'Press Start 2P', cursive;
-        }
-
-        body.font-comic {
-            font-family: "Comic Sans MS", "Comic Sans", cursive;
-        }
-
-        body.font-italic {
-            font-family: Arial, sans-serif;
-            font-style: italic;
-        }
-
-        body.font-innocent {
-            font-family: "Trebuchet MS", sans-serif;
-        }
-
-        body.font-comic input,
-        body.font-comic button,
-        body.font-comic .top-nav a,
-        body.font-comic .settings-panel,
-        body.font-comic .settings-tab,
-        body.font-comic .setting-option,
-        body.font-comic .category-button {
-            font-family: "Comic Sans MS", "Comic Sans", cursive;
-        }
-
-        body.font-italic input,
-        body.font-italic button,
-        body.font-italic .top-nav a,
-        body.font-italic .settings-panel,
-        body.font-italic .settings-tab,
-        body.font-italic .setting-option,
-        body.font-italic .category-button {
-            font-family: Arial, sans-serif;
-            font-style: italic;
-        }
-
-        body.font-innocent input,
-        body.font-innocent button,
-        body.font-innocent .top-nav a,
-        body.font-innocent .settings-panel,
-        body.font-innocent .settings-tab,
-        body.font-innocent .setting-option,
-        body.font-innocent .category-button {
-            font-family: "Trebuchet MS", sans-serif;
-        }
+        body.font-press { font-family: 'Press Start 2P', cursive; }
+        body.font-comic { font-family: "Comic Sans MS", "Comic Sans", cursive; }
+        body.font-italic { font-family: Arial, sans-serif; font-style: italic; }
+        body.font-innocent { font-family: "Trebuchet MS", sans-serif; }
     </style>
 </head>
 
 <body>
 
-    <!-- ========================================== -->
-    <!-- TOP HEADER: BIG NEW RELEASE BANNER         -->
-    <!-- ========================================== -->
+    <!-- TOP HEADER: BIG NEW RELEASE BANNER -->
     <header class="site-header">
-
-        <!-- BIG NEW RELEASE BANNER (Change href, title, text & img src anytime) -->
         <a href="timeshooter.html" class="new-release-banner" id="new-release-banner">
-            <span class="release-badge">🔥 NEW RELEASE</span>
+            <span class="release-badge">NEW RELEASE</span>
             <div class="release-content">
                 <div class="release-text">
                     <h2 class="release-title">Time Shooter</h2>
-                    <p class="release-desc">PLAY NEW GAMES INFINITE POSSIBILITIES &amp; EXPLORE THE SHOOTING! CLICK TO PLAY NOW &gt;</p>
+                    <p class="release-desc">PLAY NEW GAMES, INFINITE POSSIBILITIES &amp; EXPLORE THE SHOOTING! CLICK TO PLAY NOW &gt;</p>
                 </div>
-                <!-- Replace src with your banner screenshot (e.g. "sunset3d-banner.png") -->
+                <!-- Replace src with your banner image link (e.g. "sunset3d-banner.png" or "https://...") -->
                 <img
                     class="release-thumb"
                     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='210' viewBox='0 0 360 210'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%231b1938'/><stop offset='55%' stop-color='%238e3b5c'/><stop offset='100%' stop-color='%23ff7b39'/></linearGradient></defs><rect width='360' height='210' fill='url(%23g)'/><circle cx='180' cy='125' r='34' fill='%23fff1b8' opacity='0.9'/><polygon points='0,210 70,130 145,210' fill='%231e2b22'/><polygon points='210,210 290,120 360,210' fill='%2316211a'/><rect y='175' width='360' height='35' fill='%23121a15'/><text x='180' y='197' fill='%23ffd700' font-family='monospace' font-size='14' font-weight='bold' text-anchor='middle'>IMAGE PLACEHOLDER</text></svg>"
-                    alt="WOWIE">
+                    alt="Time Shooter Banner">
             </div>
         </a>
-
     </header>
 
-    <h1>NET GAMES</h1>
+    <!-- ARCADE MARQUEE -->
+    <div class="marquee-wrap">
+        <h1>NET GAMES</h1>
+        <div class="marquee-sub">INSERT COIN // SELECT A GAME</div>
+    </div>
 
     <!-- TOP BUTTONS -->
-    <div class="top-nav">
+    <nav class="top-nav">
         <a href="https://padlet.com/lightninggamerz144/reviews-s023bha2gv7fp2e3a40m">REVIEWS</a>
         <a href="https://docs.google.com/forms/d/e/1FAIpQLSfIS5Al5C97GqqdZbjFL5VhBS3sEbQbK9vMPjeSYDyNhkSRIA/viewform?usp=publish-editor">GAMEMODE SUGGESTIONS</a>
         <a href="https://netplayerofficial.weebly.com/">ABOUT ME</a>
-    </div>
+    </nav>
 
     <!-- ACCOUNT LOGIN BOX -->
     <div class="login-box">
-        <span style="font-size: 8px; color: #aaa;">ACCOUNT LOGGED IN: </span>
-        <b id="active-user" style="color: #2a9d8f; font-size: 9px;">Guest</b>
-
-        <div style="margin-top: 10px;">
+        <div class="login-status">
+            PLAYER 1: <b id="active-user" style="color: #35d07f;">Guest</b>
+        </div>
+        <div class="login-controls">
             <input type="text" id="username-input" placeholder="ENTER USERNAME">
             <button class="btn-login" onclick="saveUser()">LOGIN / SAVE</button>
         </div>
@@ -660,126 +792,163 @@
 
     <!-- QUESTS -->
     <a href="quests.html" class="quests-button">
-        📜 QUESTS
+        ★ DAILY QUESTS
     </a>
 
     <!-- CATEGORY BAR -->
     <div class="category-bar">
-
-        <button class="category-button active" onclick="filterCategory('all', this)">
-            ALL
-        </button>
-
-        <button class="category-button" onclick="filterCategory('shooter', this)">
-            SHOOTER
-        </button>
-
-        <button class="category-button" onclick="filterCategory('puzzle', this)">
-            PUZZLE
-        </button>
-
-        <button class="category-button" onclick="filterCategory('car', this)">
-            CAR
-        </button>
-
-        <button class="category-button" onclick="filterCategory('strategy', this)">
-            STRATEGY
-        </button>
-
-        <button class="category-button" onclick="filterCategory('adventure', this)">
-            ADVENTURE
-        </button>
-
-        <button class="category-button" onclick="filterCategory('other', this)">
-            OTHER
-        </button>
-
+        <button class="category-button active" onclick="filterCategory('all', this)">ALL</button>
+        <button class="category-button" onclick="filterCategory('shooter', this)">SHOOTER</button>
+        <button class="category-button" onclick="filterCategory('puzzle', this)">PUZZLE</button>
+        <button class="category-button" onclick="filterCategory('car', this)">CAR</button>
+        <button class="category-button" onclick="filterCategory('strategy', this)">STRATEGY</button>
+        <button class="category-button" onclick="filterCategory('adventure', this)">ADVENTURE</button>
+        <button class="category-button" onclick="filterCategory('other', this)">OTHER</button>
     </div>
-
 
     <!-- GAME MODES GRID -->
+    <!-- To add an image to any button, replace YOUR_IMAGE_LINK_HERE on <img class="card-thumb"> with your image URL or file path -->
     <div class="modes-container" id="modes-grid">
 
-        <!-- STRATEGY -->
-        <a href="arcade.html" class="mode-card" data-category="strategy">
-            <div style="font-size: 30px;">🕹️</div>
-            <div style="font-size: 10px; color: #ff4500; margin-top:10px;">ESCAPE OF THE MARS</div>
+        <a href="arcade.html" class="mode-card" data-category="strategy" style="--card-accent: #ff4500;">
+            <div class="card-topbar"><span>STRATEGY</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Escape of the Mars">
+            </div>
+            <div class="card-body">
+                <div class="card-title">ESCAPE OF THE MARS</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
-        <!-- PUZZLE -->
-        <a href="goldmode.html" class="mode-card" data-category="puzzle">
-            <div style="font-size: 30px;">🪙</div>
-            <div style="font-size: 10px; color: #ffd700; margin-top:10px;">GOLD-MINER</div>
+        <a href="goldmode.html" class="mode-card" data-category="puzzle" style="--card-accent: #ffd700;">
+            <div class="card-topbar"><span>PUZZLE</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Gold-Miner">
+            </div>
+            <div class="card-body">
+                <div class="card-title">GOLD-MINER</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
-        <!-- OTHER -->
-        <a href="summermode.html" class="mode-card" data-category="adventure">
-            <div style="font-size: 30px;">🏊‍♂️</div>
-            <div style="font-size: 10px; color: #ffa861; margin-top:10px;">SUMMER SMASH</div>
+        <a href="summermode.html" class="mode-card" data-category="adventure" style="--card-accent: #ffa861;">
+            <div class="card-topbar"><span>ADVENTURE</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Summer Smash">
+            </div>
+            <div class="card-body">
+                <div class="card-title">SUMMER SMASH</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
-        <a href="campfire.html" class="mode-card" data-category="adventure">
-            <div style="font-size: 30px;">⛺</div>
-            <div style="font-size: 10px; color: #00b4d8; margin-top:10px;">COZY CAMP</div>
+        <a href="campfire.html" class="mode-card" data-category="adventure" style="--card-accent: #00b4d8;">
+            <div class="card-topbar"><span>ADVENTURE</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Cozy Camp">
+            </div>
+            <div class="card-body">
+                <div class="card-title">COZY CAMP</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
-        <a href="keytest.html" class="mode-card" data-category="puzzle">
-            <div style="font-size: 30px;">⌨</div>
-            <div style="font-size: 10px; color: #8397c9; margin-top:10px;">KEYBOARD TEST</div>
+        <a href="keytest.html" class="mode-card" data-category="puzzle" style="--card-accent: #8397c9;">
+            <div class="card-topbar"><span>PUZZLE</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Keyboard Test">
+            </div>
+            <div class="card-body">
+                <div class="card-title">KEYBOARD TEST</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
-        <!-- SHOOTER -->
-        <a href="aimtrainer.html" class="mode-card" data-category="shooter">
-            <div style="font-size: 30px;">🎯</div>
-            <div style="font-size: 10px; color: #750000; margin-top:10px;">AIM TRAINER</div>
+        <a href="aimtrainer.html" class="mode-card" data-category="shooter" style="--card-accent: #ff3b5c;">
+            <div class="card-topbar"><span>SHOOTER</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Aim Trainer">
+            </div>
+            <div class="card-body">
+                <div class="card-title">AIM TRAINER</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
-        <!-- STRATEGY -->
-        <a href="NetOS.html" class="mode-card" data-category="strategy">
-            <div style="font-size: 30px;">🛜</div>
-            <div style="font-size: 10px; color: #2e0003; margin-top:10px;">NetOS</div>
+        <a href="NetOS.html" class="mode-card" data-category="strategy" style="--card-accent: #ff5964;">
+            <div class="card-topbar"><span>STRATEGY</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="NetOS">
+            </div>
+            <div class="card-body">
+                <div class="card-title">NetOS</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
-        <!-- CAR -->
-        <a href="car.html" class="mode-card" data-category="car">
-            <div style="font-size: 30px;">🚗</div>
-            <div style="font-size: 10px; color: #777d07; margin-top:10px;">CAR FOR SALE</div>
+        <a href="car.html" class="mode-card" data-category="car" style="--card-accent: #b5c914;">
+            <div class="card-topbar"><span>CAR</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Car For Sale">
+            </div>
+            <div class="card-body">
+                <div class="card-title">CAR FOR SALE</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
-                <!-- CAR -->
-        <a href="sunset3d.html" class="mode-card" data-category="car">
-            <div style="font-size: 30px;">🌇</div>
-            <div style="font-size: 10px; color: #FFC04D; margin-top:10px;">SunSet 3D</div>
-        </a>
-        
-        <!-- PUZZLE -->
-        <a href="fakeword.html" class="mode-card" data-category="puzzle">
-            <div style="font-size: 30px;">📝</div>
-            <div style="font-size: 10px; color: #0090b8; margin-top:10px;">MACROHARD WORD</div>
-        </a>
-
-        <!-- OTHER -->
-        <a href="roblox_avatar_physics_designer.html" class="mode-card" data-category="other">
-            <div style="font-size: 30px;">🏗️</div>
-            <div style="font-size: 10px; color: #0085FF; margin-top:10px;">ROBLOX PHYSICS</div>
+        <a href="sunset3d.html" class="mode-card" data-category="car" style="--card-accent: #ffc04d;">
+            <div class="card-topbar"><span>CAR</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="SunSet 3D">
+            </div>
+            <div class="card-body">
+                <div class="card-title">SunSet 3D</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
-        <!-- STRATEGY -->
-        <a href="windows.html" class="mode-card" data-category="strategy">
-            <div style="font-size: 30px;">🪟</div>
-            <div style="font-size: 10px; color: #750000; margin-top:10px;">WINDOWS GANGSTERS</div>
+        <a href="fakeword.html" class="mode-card" data-category="puzzle" style="--card-accent: #00b4e6;">
+            <div class="card-topbar"><span>PUZZLE</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Macrohard Word">
+            </div>
+            <div class="card-body">
+                <div class="card-title">MACROHARD WORD</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
+        </a>
+
+        <a href="roblox_avatar_physics_designer.html" class="mode-card" data-category="other" style="--card-accent: #0085ff;">
+            <div class="card-topbar"><span>OTHER</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Roblox Physics">
+            </div>
+            <div class="card-body">
+                <div class="card-title">ROBLOX PHYSICS</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
+        </a>
+
+        <a href="windows.html" class="mode-card" data-category="strategy" style="--card-accent: #ff4d4d;">
+            <div class="card-topbar"><span>STRATEGY</span><span class="card-led"></span></div>
+            <div class="card-thumb-wrap">
+                <img class="card-thumb" src="YOUR_IMAGE_LINK_HERE" alt="Windows Gangsters">
+            </div>
+            <div class="card-body">
+                <div class="card-title">WINDOWS GANGSTERS</div>
+                <div class="card-cta"><span>PLAY</span><span>&#9654;</span></div>
+            </div>
         </a>
 
     </div>
 
-    <!-- ========================================== -->
-    <!-- BOTTOM AD BANNER PLACEHOLDER               -->
-    <!-- ========================================== -->
+    <!-- BOTTOM AD BANNER PLACEHOLDER -->
     <footer class="site-footer">
         <div class="ad-banner-slot" id="small-ad-banner">
             <span class="ad-label">ADVERTISEMENT</span>
             <a href="#" target="_blank" rel="noopener">
-                <!-- Replace src with your ad image (e.g. "ad-banner.png") -->
                 <img
                     class="ad-banner-img"
                     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='728' height='90' viewBox='0 0 728 90'><rect width='728' height='90' fill='%23120f1d'/><rect x='4' y='4' width='720' height='82' fill='none' stroke='%233d355c' stroke-width='2' stroke-dasharray='8 6'/><text x='364' y='42' fill='%23ff4500' font-family='monospace' font-size='18' font-weight='bold' text-anchor='middle'>AD BANNER PLACEHOLDER (728 x 90)</text><text x='364' y='64' fill='%239b92b8' font-family='monospace' font-size='12' text-anchor='middle'>SWAP THIS IMAGE SRC IN INDEX.HTML ANYTIME</text></svg>"
@@ -788,106 +957,72 @@
         </div>
     </footer>
 
-
     <!-- SETTINGS TAB -->
     <div class="settings-tab" onclick="toggleSettings()">
         ⚙ SETTINGS
     </div>
 
-
     <!-- SETTINGS PANEL -->
     <div class="settings-panel" id="settings-panel">
-
         <button class="close-settings" onclick="toggleSettings()">✕</button>
-
         <div class="settings-title">⚙ SETTINGS</div>
 
-        <!-- THEME -->
         <div class="settings-section">
             <span class="settings-label">THEME</span>
-
-            <button class="setting-option" data-theme="classic" onclick="setTheme('classic')">
-                🟣 CLASSIC
-            </button>
-
-            <button class="setting-option" data-theme="red" onclick="setTheme('red')">
-                🔴 RED
-            </button>
-
-            <button class="setting-option" data-theme="pink" onclick="setTheme('pink')">
-                🩷 PINK
-            </button>
-
-            <button class="setting-option" data-theme="blue" onclick="setTheme('blue')">
-                🔵 BLUE
-            </button>
-
-            <button class="setting-option" data-theme="green" onclick="setTheme('green')">
-                🟢 GREEN
-            </button>
+            <button class="setting-option" data-theme="classic" onclick="setTheme('classic')">🟣 CLASSIC</button>
+            <button class="setting-option" data-theme="red" onclick="setTheme('red')">🔴 RED</button>
+            <button class="setting-option" data-theme="pink" onclick="setTheme('pink')">🩷 PINK</button>
+            <button class="setting-option" data-theme="blue" onclick="setTheme('blue')">🔵 BLUE</button>
+            <button class="setting-option" data-theme="green" onclick="setTheme('green')">🟢 GREEN</button>
         </div>
 
-
-        <!-- FONT -->
         <div class="settings-section">
             <span class="settings-label">FONT</span>
-
-            <button class="setting-option" data-font="press" onclick="setFont('press')">
-                🎮 PRESS START
-            </button>
-
-            <button class="setting-option" data-font="comic" onclick="setFont('comic')">
-                ✏️ COMIC SANS
-            </button>
-
-            <button class="setting-option" data-font="italic" onclick="setFont('italic')">
-                ✨ ITALIC SANS
-            </button>
-
-            <button class="setting-option" data-font="innocent" onclick="setFont('innocent')">
-                🌸 INNOCENT
-            </button>
+            <button class="setting-option" data-font="press" onclick="setFont('press')">🎮 PRESS START</button>
+            <button class="setting-option" data-font="comic" onclick="setFont('comic')">✏️ COMIC SANS</button>
+            <button class="setting-option" data-font="italic" onclick="setFont('italic')">✨ ITALIC SANS</button>
+            <button class="setting-option" data-font="innocent" onclick="setFont('innocent')">🌸 INNOCENT</button>
         </div>
 
-
-        <!-- FORMAT -->
         <div class="settings-section">
             <span class="settings-label">FORMAT</span>
-
-            <button class="setting-option" data-format="default" onclick="setFormat('default')">
-                ▦ DEFAULT
-            </button>
-
-            <button class="setting-option" data-format="small" onclick="setFormat('small')">
-                ▪ SMALL
-            </button>
-
-            <button class="setting-option" data-format="large" onclick="setFormat('large')">
-                ▣ LARGE
-            </button>
-
-            <button class="setting-option" data-format="vertical" onclick="setFormat('vertical')">
-                ☰ VERTICAL
-            </button>
+            <button class="setting-option" data-format="default" onclick="setFormat('default')">▦ DEFAULT</button>
+            <button class="setting-option" data-format="small" onclick="setFormat('small')">▪ SMALL</button>
+            <button class="setting-option" data-format="large" onclick="setFormat('large')">▣ LARGE</button>
+            <button class="setting-option" data-format="vertical" onclick="setFormat('vertical')">☰ VERTICAL</button>
         </div>
-
     </div>
 
-
     <script>
+        /* Fallback retro placeholder for any image slot without a link yet */
+        const FALLBACK_THUMB =
+            "data:image/svg+xml;utf8," +
+            encodeURIComponent(
+                `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+                    <rect width="320" height="200" fill="#100c1e"/>
+                    <rect x="8" y="8" width="304" height="184" fill="none" stroke="#3d355c" stroke-width="4" stroke-dasharray="10 6"/>
+                    <text x="160" y="96" fill="#ffd700" font-family="monospace" font-size="15" font-weight="bold" text-anchor="middle">INSERT IMAGE</text>
+                    <text x="160" y="120" fill="#8b82ad" font-family="monospace" font-size="11" text-anchor="middle">SET SRC="LINK"</text>
+                </svg>`
+            );
 
-        /* ========================= */
+        document.querySelectorAll('.card-thumb').forEach(img => {
+            if (!img.getAttribute('src') || img.getAttribute('src') === 'YOUR_IMAGE_LINK_HERE') {
+                img.src = FALLBACK_THUMB;
+            }
+            img.addEventListener('error', () => {
+                if (img.src !== FALLBACK_THUMB) img.src = FALLBACK_THUMB;
+            });
+        });
+
         /* ACCOUNT */
-        /* ========================= */
-
         function loadUser() {
-            let u = localStorage.getItem('mars_user') || "Guest";
+            const u = localStorage.getItem('mars_user') || "Guest";
             document.getElementById('active-user').innerText = u;
         }
 
         function saveUser() {
-            let val = document.getElementById('username-input').value.trim();
-
+            const val = document.getElementById('username-input').value.trim();
             if (val) {
                 localStorage.setItem('mars_user', val);
                 loadUser();
@@ -895,208 +1030,93 @@
             }
         }
 
+        document.getElementById('username-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') saveUser();
+        });
 
-        /* ========================= */
         /* SETTINGS PANEL */
-        /* ========================= */
-
         function toggleSettings() {
             document.getElementById('settings-panel').classList.toggle('open');
         }
 
-
-        /* ========================= */
         /* CATEGORY SYSTEM */
-        /* ========================= */
-
         function filterCategory(category, button) {
-
-            let cards = document.querySelectorAll('.mode-card');
-
-            cards.forEach(card => {
-
+            document.querySelectorAll('.mode-card').forEach(card => {
                 if (category === 'all' || card.dataset.category === category) {
                     card.classList.remove('hidden');
                 } else {
                     card.classList.add('hidden');
                 }
-
             });
 
-            document.querySelectorAll('.category-button').forEach(btn => {
-                btn.classList.remove('active');
-            });
-
-            button.classList.add('active');
-
+            document.querySelectorAll('.category-button').forEach(btn => btn.classList.remove('active'));
+            if (button) button.classList.add('active');
             localStorage.setItem('net_category', category);
         }
 
-
         function loadCategory() {
-
-            let savedCategory =
-                localStorage.getItem('net_category') || 'all';
-
-            let button = document.querySelector(
-                '[onclick="filterCategory(\'' + savedCategory + '\', this)"]'
-            );
-
-            if (button) {
-                filterCategory(savedCategory, button);
-            }
+            const savedCategory = localStorage.getItem('net_category') || 'all';
+            const button = document.querySelector(`[onclick="filterCategory('${savedCategory}', this)"]`);
+            if (button) filterCategory(savedCategory, button);
         }
 
-
-        /* ========================= */
         /* THEMES */
-        /* ========================= */
-
         function setTheme(theme) {
-
-            document.body.classList.remove(
-                'theme-red',
-                'theme-pink',
-                'theme-blue',
-                'theme-green'
-            );
-
-            if (theme !== 'classic') {
-                document.body.classList.add('theme-' + theme);
-            }
-
+            document.body.classList.remove('theme-red', 'theme-pink', 'theme-blue', 'theme-green');
+            if (theme !== 'classic') document.body.classList.add('theme-' + theme);
             localStorage.setItem('net_theme', theme);
-
             updateSelectedButtons();
         }
 
-
-        /* ========================= */
         /* FONTS */
-        /* ========================= */
-
         function setFont(font) {
-
-            document.body.classList.remove(
-                'font-press',
-                'font-comic',
-                'font-italic',
-                'font-innocent'
-            );
-
+            document.body.classList.remove('font-press', 'font-comic', 'font-italic', 'font-innocent');
             document.body.classList.add('font-' + font);
-
             localStorage.setItem('net_font', font);
-
             updateSelectedButtons();
         }
 
-
-        /* ========================= */
         /* FORMAT */
-        /* ========================= */
-
         function setFormat(format) {
-
-            document.body.classList.remove(
-                'format-small',
-                'format-large',
-                'format-vertical'
-            );
-
-            if (format !== 'default') {
-                document.body.classList.add('format-' + format);
-            }
-
+            document.body.classList.remove('format-small', 'format-large', 'format-vertical');
+            if (format !== 'default') document.body.classList.add('format-' + format);
             localStorage.setItem('net_format', format);
-
             updateSelectedButtons();
         }
 
-
-        /* ========================= */
         /* SELECTED SETTINGS */
-        /* ========================= */
-
         function updateSelectedButtons() {
+            const currentTheme = localStorage.getItem('net_theme') || 'classic';
+            const currentFont = localStorage.getItem('net_font') || 'press';
+            const currentFormat = localStorage.getItem('net_format') || 'default';
 
-            let currentTheme =
-                localStorage.getItem('net_theme') || 'classic';
-
-            let currentFont =
-                localStorage.getItem('net_font') || 'press';
-
-            let currentFormat =
-                localStorage.getItem('net_format') || 'default';
-
-
-            document.querySelectorAll('[data-theme]').forEach(button => {
-
-                button.classList.remove('selected');
-
-                if (button.dataset.theme === currentTheme) {
-                    button.classList.add('selected');
-                }
-
+            document.querySelectorAll('[data-theme]').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.theme === currentTheme);
             });
-
-
-            document.querySelectorAll('[data-font]').forEach(button => {
-
-                button.classList.remove('selected');
-
-                if (button.dataset.font === currentFont) {
-                    button.classList.add('selected');
-                }
-
+            document.querySelectorAll('[data-font]').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.font === currentFont);
             });
-
-
-            document.querySelectorAll('[data-format]').forEach(button => {
-
-                button.classList.remove('selected');
-
-                if (button.dataset.format === currentFormat) {
-                    button.classList.add('selected');
-                }
-
+            document.querySelectorAll('[data-format]').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.format === currentFormat);
             });
         }
 
-
-        /* ========================= */
         /* LOAD SETTINGS */
-        /* ========================= */
-
         function loadSettings() {
-
-            let savedTheme =
-                localStorage.getItem('net_theme') || 'classic';
-
-            let savedFont =
-                localStorage.getItem('net_font') || 'press';
-
-            let savedFormat =
-                localStorage.getItem('net_format') || 'default';
-
+            const savedTheme = localStorage.getItem('net_theme') || 'classic';
+            const savedFont = localStorage.getItem('net_font') || 'press';
+            const savedFormat = localStorage.getItem('net_format') || 'default';
 
             setTheme(savedTheme);
             setFont(savedFont);
             setFormat(savedFormat);
-
             updateSelectedButtons();
         }
 
-
-        /* ========================= */
         /* START */
-        /* ========================= */
-
         loadUser();
         loadSettings();
         loadCategory();
-
     </script>
-
 </body>
 </html>
