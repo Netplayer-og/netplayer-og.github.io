@@ -945,6 +945,7 @@
             return true;
         }
 
+        const campLights = [];
         // Forest Camps (Tents, Campfires, Log Benches, Crates)
         (function createForestCamps() {
             const woodMat = new THREE.MeshStandardMaterial({ color: 0x4d2e1b, roughness: 0.9 });
@@ -1058,7 +1059,6 @@
         })();
 
         // Watchtower Ridge
-        const campLights = [];
         (function createWatchtower() {
             const x = -38, z = -62;
             const y = getTerrainHeight(x, z);
