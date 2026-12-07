@@ -2,20 +2,34 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sunset 3D Walk — Village &amp; Forest</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sunset 3D — Open World Valley</title>
     <style>
+        :root {
+            --glass: rgba(20, 10, 26, 0.72);
+            --glass-strong: rgba(20, 10, 26, 0.9);
+            --border: rgba(255, 175, 110, 0.35);
+            --accent: #ff9a52;
+            --gold: #ffd166;
+            --text: #fff7ee;
+            --muted: #d4b8a8;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         html, body {
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #1c1024;
+            background: #1a0d22;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text);
         }
 
         canvas#game-canvas {
@@ -23,60 +37,188 @@
             width: 100%;
             height: 100%;
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
+            touch-action: none;
         }
 
-        #debug {
+        /* TOP-LEFT MINIMAP & ZONE HUD */
+        .hud-topleft {
             position: fixed;
-            top: 12px;
-            left: 12px;
-            color: #ffe8d6;
-            font-family: monospace;
-            font-size: 13px;
-            background: rgba(25, 12, 30, 0.55);
-            border: 1px solid rgba(255, 160, 100, 0.25);
-            padding: 10px 12px;
-            border-radius: 6px;
+            top: 14px;
+            left: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
             z-index: 1000;
-            white-space: pre;
             pointer-events: none;
+        }
+
+        .minimap-wrap {
+            width: 108px;
+            height: 108px;
+            border-radius: 50%;
+            background: var(--glass);
+            border: 2px solid var(--border);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+            flex-shrink: 0;
+        }
+
+        canvas#minimap {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .zone-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .zone-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 3px;
+        }
+
+        .zone-meta {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: monospace;
+        }
+
+        /* TOP-RIGHT CONTROLS & PROGRESS */
+        .hud-topright {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .hud-btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .hud-btn {
+            background: var(--glass);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .hud-btn:hover {
+            background: rgba(255, 154, 82, 0.25);
+            border-color: var(--gold);
+        }
+
+        .quest-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 11px;
+            color: var(--muted);
+            backdrop-filter: blur(8px);
+            display: flex;
+            gap: 12px;
+        }
+
+        .quest-card b {
+            color: var(--gold);
+        }
+
+        /* CENTER CROSSHAIR & PROMPT */
+        .crosshair {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: rgba(255, 245, 232, 0.7);
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+            z-index: 999;
         }
 
         #talk-prompt {
             display: none;
             position: fixed;
-            top: 58%;
+            top: 57%;
             left: 50%;
             transform: translate(-50%, -50%);
-            color: #fff5e8;
-            font-family: system-ui, -apple-system, sans-serif;
-            font-size: 14px;
+            color: var(--text);
+            font-size: 13px;
             font-weight: 600;
-            background: rgba(25, 12, 30, 0.78);
-            border: 1px solid rgba(255, 180, 110, 0.5);
-            padding: 8px 16px;
+            background: var(--glass-strong);
+            border: 1px solid var(--gold);
+            padding: 8px 18px;
             border-radius: 999px;
             z-index: 1001;
             pointer-events: none;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
         }
 
+        /* LANDMARK BANNER TOAST */
+        #landmark-toast {
+            position: fixed;
+            top: 86px;
+            left: 50%;
+            transform: translate(-50%, -12px);
+            background: var(--glass-strong);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 9px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 1003;
+        }
+
+        #landmark-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        /* DIALOGUE BOX */
         #dialogue-box {
             display: none;
             position: fixed;
-            bottom: 72px;
+            bottom: 76px;
             left: 50%;
             transform: translateX(-50%);
             width: min(620px, 92vw);
-            color: #fff5e8;
-            font-family: system-ui, -apple-system, sans-serif;
-            background: rgba(24, 11, 29, 0.9);
-            border: 1px solid rgba(255, 175, 105, 0.45);
-            border-radius: 12px;
+            color: var(--text);
+            background: var(--glass-strong);
+            border: 1px solid var(--border);
+            border-radius: 16px;
             padding: 18px 22px;
-            z-index: 1002;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+            z-index: 1006;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
         }
 
         #dialogue-header {
@@ -89,22 +231,21 @@
         #dialogue-name {
             font-size: 17px;
             font-weight: 700;
-            color: #ffae6b;
+            color: var(--accent);
         }
 
         #dialogue-role {
-            font-size: 12px;
-            color: #d9b8a3;
-            background: rgba(255, 174, 107, 0.14);
-            padding: 2px 8px;
+            font-size: 11px;
+            color: var(--gold);
+            background: rgba(255, 209, 102, 0.14);
+            padding: 3px 10px;
             border-radius: 999px;
         }
 
         #dialogue-text {
             font-size: 15px;
-            line-height: 1.5;
-            color: #fff5e8;
-            margin-bottom: 12px;
+            line-height: 1.55;
+            margin-bottom: 14px;
         }
 
         #dialogue-footer {
@@ -112,64 +253,207 @@
             justify-content: space-between;
             align-items: center;
             font-size: 12px;
-            color: #c9a996;
+            color: var(--muted);
         }
 
         .dlg-btn {
-            background: rgba(255, 145, 77, 0.22);
-            color: #ffd7b5;
-            border: 1px solid rgba(255, 165, 100, 0.45);
-            border-radius: 6px;
-            padding: 5px 12px;
+            background: rgba(255, 154, 82, 0.24);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 14px;
             font-size: 12px;
+            font-weight: 600;
             cursor: pointer;
+            margin-left: 6px;
         }
 
         .dlg-btn:hover {
-            background: rgba(255, 145, 77, 0.38);
+            background: rgba(255, 154, 82, 0.45);
         }
 
-        /* Bottom-right Minecraft-style first-person hand */
+        /* AUDIO URLS MODAL */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 5, 15, 0.78);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #1b0f22;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            width: min(460px, 95vw);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-card h2 {
+            font-size: 17px;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .modal-card p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .field-group {
+            margin-bottom: 10px;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 11px;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .field-group input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #100814;
+            color: var(--text);
+            font-size: 12px;
+        }
+
+        /* FIRST-PERSON HAND */
         #mc-hand {
             position: fixed;
-            top: auto;
-            left: auto;
             right: 4%;
             bottom: -28px;
-            width: clamp(200px, 23vw, 330px);
+            width: clamp(160px, 20vw, 290px);
             height: auto;
             transform-origin: 75% 88%;
-            transform: rotate(-10deg) translate(0px, 0px);
-            z-index: 1005;
+            transform: rotate(-10deg);
+            z-index: 990;
             pointer-events: none;
             filter: drop-shadow(-8px 10px 14px rgba(0, 0, 0, 0.45));
             image-rendering: pixelated;
-            will-change: transform;
         }
 
         #instructions {
             position: fixed;
-            bottom: 16px;
+            bottom: 14px;
             left: 50%;
             transform: translateX(-50%);
-            color: #fff3e6;
-            font-family: system-ui, -apple-system, sans-serif;
-            font-size: 13px;
-            background: rgba(25, 12, 30, 0.65);
-            border: 1px solid rgba(255, 160, 100, 0.3);
-            padding: 9px 18px;
-            border-radius: 8px;
-            z-index: 1000;
+            color: var(--text);
+            font-size: 12px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 999px;
+            z-index: 998;
             pointer-events: none;
-            text-align: center;
             white-space: nowrap;
+            backdrop-filter: blur(8px);
+        }
+
+        /* MOBILE TOUCH CONTROLS */
+        .touch-ui {
+            display: none;
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 1004;
+        }
+
+        @media (pointer: coarse), (max-width: 820px) {
+            .touch-ui { display: flex; }
+            #instructions { display: none; }
+            .minimap-wrap { width: 78px; height: 78px; }
+            #mc-hand { width: 130px; right: 16%; }
+        }
+
+        .touch-dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 44px);
+            grid-template-rows: repeat(3, 44px);
+            gap: 4px;
+            pointer-events: auto;
+        }
+
+        .t-btn {
+            background: var(--glass-strong);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        .t-btn:active, .t-btn.active {
+            background: var(--accent);
+            color: #1a0d22;
+        }
+
+        .touch-actions {
+            display: flex;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .t-pill {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            font-size: 11px;
         }
     </style>
 </head>
 <body>
-    <div id="debug"></div>
-    <div id="talk-prompt">Press E to talk</div>
+    <!-- TOP-LEFT HUD -->
+    <div class="hud-topleft">
+        <div class="minimap-wrap">
+            <canvas id="minimap" width="108" height="108"></canvas>
+        </div>
+        <div class="zone-card">
+            <div class="zone-title" id="zoneName">Sunset Village</div>
+            <div class="zone-meta" id="zoneCoords">X 0 | Z 0</div>
+        </div>
+    </div>
 
+    <!-- TOP-RIGHT HUD -->
+    <div class="hud-topright">
+        <div class="hud-btn-row">
+            <button class="hud-btn" id="skyModeBtn" type="button">🌅 Sunset</button>
+            <button class="hud-btn" id="audioToggleBtn" type="button">🔊 Audio On</button>
+            <button class="hud-btn" id="onlineAudioBtn" type="button">🎵 Online Audio</button>
+            <button class="hud-btn" id="onlineModelBtn" type="button">📦 Spawn .GLB</button>
+        </div>
+        <div class="quest-card">
+            <span>Landmarks: <b id="landmarksCount">1/5</b></span>
+            <span>Villagers: <b id="villagersCount">0/4</b></span>
+        </div>
+    </div>
+
+    <div class="crosshair"></div>
+    <div id="talk-prompt">Press E to talk</div>
+    <div id="landmark-toast">Discovered: Golden Lake!</div>
+
+    <!-- DIALOGUE BOX -->
     <div id="dialogue-box">
         <div id="dialogue-header">
             <span id="dialogue-name">NPC Name</span>
@@ -177,274 +461,252 @@
         </div>
         <div id="dialogue-text">Hello there!</div>
         <div id="dialogue-footer">
-            <span>[E] Next line &nbsp;|&nbsp; [Esc] Close</span>
+            <span>[E] Next &bull; [Esc] Close</span>
             <div>
-                <button class="dlg-btn" id="next-line-btn">Next</button>
-                <button class="dlg-btn" id="close-dlg-btn">Close</button>
+                <button class="dlg-btn" id="next-line-btn" type="button">Next</button>
+                <button class="dlg-btn" id="close-dlg-btn" type="button">Close</button>
             </div>
         </div>
     </div>
 
-    <!-- Bottom-right blocky hand -->
+    <!-- ONLINE AUDIO MODAL -->
+    <div class="modal-backdrop" id="audioModal">
+        <div class="modal-card">
+            <h2>Online Nature Audio</h2>
+            <p>
+                Organic procedural wind, water &amp; footsteps play automatically. Paste any direct online <code>.mp3</code> / <code>.ogg</code> URL below to layer real recorded ambience or footsteps!
+            </p>
+            <div class="field-group">
+                <label>Ambient Forest / Sunset Loop URL (.mp3 / .ogg)</label>
+                <input type="text" id="ambUrlInput" placeholder="https://.../forest-ambience.mp3">
+            </div>
+            <div class="field-group">
+                <label>Footstep Sound URL (.mp3 / .ogg)</label>
+                <input type="text" id="stepUrlInput" placeholder="https://.../footstep.mp3">
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+                <button class="dlg-btn" id="closeAudioModalBtn" type="button">Save &amp; Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONLINE 3D MODEL SPAWNER MODAL -->
+    <div class="modal-backdrop" id="modelModal">
+        <div class="modal-card">
+            <h2>Spawn Online 3D Model (.GLB)</h2>
+            <p>
+                Paste any direct CORS-enabled <code>.glb</code> or <code>.gltf</code> URL from GitHub, Poly Pizza, or Kenney to drop it right in front of you in the forest!
+            </p>
+            <div class="field-group">
+                <label>3D Model URL (.glb / .gltf)</label>
+                <input type="text" id="modelUrlInput" value="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Duck/glTF-Binary/Duck.glb">
+            </div>
+            <div class="field-group">
+                <label>Scale (e.g. 0.5, 1, 2)</label>
+                <input type="text" id="modelScaleInput" value="1">
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                <button class="dlg-btn" id="cancelModelBtn" type="button">Cancel</button>
+                <button class="dlg-btn" id="spawnModelBtn" type="button">Spawn in Forest</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOUCH CONTROLS (Mobile / Tablet) -->
+    <div class="touch-ui">
+        <div class="touch-dpad">
+            <div></div>
+            <button class="t-btn" data-move="forward" type="button">&#9650;</button>
+            <div></div>
+            <button class="t-btn" data-move="left" type="button">&#9664;</button>
+            <div></div>
+            <button class="t-btn" data-move="right" type="button">&#9654;</button>
+            <div></div>
+            <button class="t-btn" data-move="backward" type="button">&#9660;</button>
+            <div></div>
+        </div>
+        <div class="touch-actions">
+            <button class="t-btn t-pill" id="touchTalkBtn" type="button">TALK</button>
+            <button class="t-btn t-pill" id="touchJumpBtn" type="button">JUMP</button>
+            <button class="t-btn t-pill" id="touchSprintBtn" type="button">RUN</button>
+        </div>
+    </div>
+
     <canvas id="mc-hand" width="160" height="160" aria-hidden="true"></canvas>
+    <div id="instructions">Click to Lock Look &amp; Audio &bull; WASD Move &bull; Space Jump &bull; Shift Sprint &bull; E Talk</div>
 
-    <div id="instructions">Click for Sound &amp; Look | WASD Walk | Shift Sprint | E Talk | Click Swing</div>
-
-    <!-- Three.js CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 
     <script>
         // ==========================================
-        // 0. BLOCKY HAND SPRITE RENDERER (MC STYLE)
+        // 0. BLOCKY HAND SPRITE
         // ==========================================
         (function renderBlockyHand() {
             const c = document.getElementById('mc-hand');
             const ctx = c.getContext('2d');
             ctx.imageSmoothingEnabled = false;
-            ctx.clearRect(0, 0, c.width, c.height);
-
             ctx.save();
             ctx.translate(82, 92);
             ctx.rotate(-0.24);
-
-            // Left shaded face
             ctx.beginPath();
-            ctx.moveTo(-46, -64);
-            ctx.lineTo(-10, -44);
-            ctx.lineTo(14, 72);
-            ctx.lineTo(-28, 72);
+            ctx.moveTo(-46, -64); ctx.lineTo(-10, -44); ctx.lineTo(14, 72); ctx.lineTo(-28, 72);
             ctx.closePath();
             ctx.fillStyle = '#7e482e';
             ctx.fill();
-
-            ctx.fillStyle = '#6c3c25';
-            ctx.fillRect(-38, -32, 12, 34);
-            ctx.fillRect(-34, 24, 18, 14);
-            ctx.fillStyle = '#8c5236';
-            ctx.fillRect(-24, -48, 9, 26);
-
-            // Right lit face
             ctx.beginPath();
-            ctx.moveTo(-10, -44);
-            ctx.lineTo(42, -52);
-            ctx.lineTo(54, 72);
-            ctx.lineTo(14, 72);
+            ctx.moveTo(-10, -44); ctx.lineTo(42, -52); ctx.lineTo(54, 72); ctx.lineTo(14, 72);
             ctx.closePath();
             ctx.fillStyle = '#9a5b3c';
             ctx.fill();
-
-            ctx.fillStyle = '#8a4f33';
-            ctx.fillRect(-4, -20, 14, 28);
-            ctx.fillRect(14, 4, 16, 36);
-            ctx.fillStyle = '#a86646';
-            ctx.fillRect(12, -38, 16, 16);
-            ctx.fillRect(2, -6, 10, 14);
-
-            // Top cap
             ctx.beginPath();
-            ctx.moveTo(-46, -64);
-            ctx.lineTo(6, -72);
-            ctx.lineTo(42, -52);
-            ctx.lineTo(-10, -44);
+            ctx.moveTo(-46, -64); ctx.lineTo(6, -72); ctx.lineTo(42, -52); ctx.lineTo(-10, -44);
             ctx.closePath();
             ctx.fillStyle = '#b47150';
             ctx.fill();
-
             ctx.restore();
         })();
 
         const handEl = document.getElementById('mc-hand');
         let swingTimer = 0;
-        const SWING_DURATION = 0.24;
-
-        function triggerHandSwing() {
-            swingTimer = SWING_DURATION;
-        }
 
         function updateHandAnimation(dt, isMoving, isSprinting, elapsedTime) {
-            if (swingTimer > 0) {
-                swingTimer = Math.max(0, swingTimer - dt);
-            }
-
-            const swingProgress = 1 - (swingTimer / SWING_DURATION);
-            const swingWave = swingTimer > 0 ? Math.sin(swingProgress * Math.PI) : 0;
-
+            if (swingTimer > 0) swingTimer = Math.max(0, swingTimer - dt);
+            const swingWave = swingTimer > 0 ? Math.sin((1 - swingTimer / 0.24) * Math.PI) : 0;
             const bobSpeed = isSprinting ? 14 : 9.5;
-            const bobAmpX = isMoving ? (isSprinting ? 11 : 7) : 1.5;
-            const bobAmpY = isMoving ? (isSprinting ? 12 : 7.5) : 2.5;
-
-            const idleBreath = Math.sin(elapsedTime * 2.2) * 2.5;
-            const walkX = isMoving ? Math.cos(elapsedTime * bobSpeed) * bobAmpX : Math.cos(elapsedTime * 1.4) * 1.5;
-            const walkY = isMoving ? Math.abs(Math.sin(elapsedTime * bobSpeed)) * -bobAmpY : idleBreath;
-
+            const walkX = isMoving ? Math.cos(elapsedTime * bobSpeed) * (isSprinting ? 11 : 7) : Math.cos(elapsedTime * 1.4) * 1.5;
+            const walkY = isMoving ? Math.abs(Math.sin(elapsedTime * bobSpeed)) * -(isSprinting ? 12 : 7.5) : Math.sin(elapsedTime * 2.2) * 2.5;
             const offsetX = walkX - swingWave * 36;
             const offsetY = walkY - swingWave * 34;
             const rotDeg = -10 + (isMoving ? Math.sin(elapsedTime * bobSpeed) * 3.5 : 0) - swingWave * 28;
-
             handEl.style.transform = `translate(${offsetX.toFixed(1)}px, ${offsetY.toFixed(1)}px) rotate(${rotDeg.toFixed(1)}deg)`;
         }
 
         // ==========================================
-        // 1. PROCEDURAL WEB AUDIO SOUND ENGINE
+        // 1. ORGANIC SOUND ENGINE (NO CHIPTUNE + ONLINE URL SUPPORT)
         // ==========================================
         class SoundEngine {
             constructor() {
                 this.ctx = null;
                 this.initialized = false;
+                this.muted = false;
                 this.stepTimer = 0;
-                this.birdTimer = 3;
+                this.masterGain = null;
+                this.onlineAmbUrl = '';
+                this.onlineStepUrl = '';
+                this.ambAudio = null;
             }
 
             init() {
                 if (this.initialized) {
-                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
                     return;
                 }
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                this.ctx = new AudioCtx();
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                this.ctx = new AC();
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = this.muted ? 0 : 1;
+                this.masterGain.connect(this.ctx.destination);
                 this.initialized = true;
-                this.startAmbientWind();
+                this.startOrganicWind();
             }
 
-            startAmbientWind() {
-                const bufferSize = this.ctx.sampleRate * 4;
-                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                let lastOut = 0.0;
-                for (let i = 0; i < bufferSize; i++) {
-                    const white = Math.random() * 2 - 1;
-                    data[i] = (lastOut + (0.02 * white)) / 1.02;
-                    lastOut = data[i];
-                    data[i] *= 1.8;
+            setMuted(m) {
+                this.muted = m;
+                if (this.masterGain && this.ctx) {
+                    this.masterGain.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, 0.05);
                 }
+                if (this.ambAudio) {
+                    this.ambAudio.muted = m;
+                }
+            }
 
-                const noise = this.ctx.createBufferSource();
-                noise.buffer = buffer;
-                noise.loop = true;
+            setOnlineUrls(ambUrl, stepUrl) {
+                this.onlineAmbUrl = ambUrl;
+                this.onlineStepUrl = stepUrl;
+                if (this.ambAudio) {
+                    this.ambAudio.pause();
+                    this.ambAudio = null;
+                }
+                if (ambUrl && ambUrl.startsWith('http')) {
+                    try {
+                        this.ambAudio = new Audio(ambUrl);
+                        this.ambAudio.loop = true;
+                        this.ambAudio.volume = 0.35;
+                        this.ambAudio.muted = this.muted;
+                        this.ambAudio.play().catch(() => {});
+                    } catch (_) {}
+                }
+            }
+
+            startOrganicWind() {
+                const len = this.ctx.sampleRate * 4;
+                const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                let last = 0;
+                for (let i = 0; i < len; i++) {
+                    const white = Math.random() * 2 - 1;
+                    last = (last + 0.018 * white) / 1.018;
+                    data[i] = last * 2.1;
+                }
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                src.loop = true;
 
                 const filter = this.ctx.createBiquadFilter();
                 filter.type = 'bandpass';
-                filter.frequency.value = 320;
-                filter.Q.value = 1.2;
-
-                const lfo = this.ctx.createOscillator();
-                lfo.frequency.value = 0.12;
-                const lfoGain = this.ctx.createGain();
-                lfoGain.gain.value = 140;
-                lfo.connect(lfoGain);
-                lfoGain.connect(filter.frequency);
-                lfo.start();
-
-                const masterGain = this.ctx.createGain();
-                masterGain.gain.value = 0.075;
-
-                noise.connect(filter);
-                filter.connect(masterGain);
-                masterGain.connect(this.ctx.destination);
-                noise.start();
-            }
-
-            playFootstep(inWater = false, isSprinting = false) {
-                if (!this.initialized || this.ctx.state !== 'running') return;
-
-                const now = this.ctx.currentTime;
-                const duration = inWater ? 0.22 : 0.11;
-                const bufferSize = Math.floor(this.ctx.sampleRate * duration);
-                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-
-                for (let i = 0; i < bufferSize; i++) {
-                    const env = Math.pow(1 - i / bufferSize, inWater ? 1.5 : 2.5);
-                    data[i] = (Math.random() * 2 - 1) * env;
-                }
-
-                const source = this.ctx.createBufferSource();
-                source.buffer = buffer;
-
-                const filter = this.ctx.createBiquadFilter();
-                if (inWater) {
-                    filter.type = 'bandpass';
-                    filter.frequency.setValueAtTime(900 + Math.random() * 400, now);
-                    filter.Q.value = 2.0;
-                } else {
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(650 + Math.random() * 250, now);
-                }
+                filter.frequency.value = 260;
+                filter.Q.value = 0.9;
 
                 const gain = this.ctx.createGain();
-                gain.gain.setValueAtTime((isSprinting ? 0.22 : 0.14), now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                gain.gain.value = 0.09;
 
-                source.connect(filter);
+                src.connect(filter);
                 filter.connect(gain);
-                gain.connect(this.ctx.destination);
-                source.start(now);
+                gain.connect(this.masterGain);
+                src.start();
             }
 
-            playVoiceBlip(pitchSeed = 1.0) {
+            playFootstep(inWater, isSprinting) {
+                if (this.muted) return;
+                if (this.onlineStepUrl && this.onlineStepUrl.startsWith('http')) {
+                    try {
+                        const a = new Audio(this.onlineStepUrl);
+                        a.volume = isSprinting ? 0.35 : 0.22;
+                        a.play().catch(() => {});
+                        return;
+                    } catch (_) {}
+                }
                 if (!this.initialized || this.ctx.state !== 'running') return;
                 const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-
-                osc.type = 'triangle';
-                const base = (190 + Math.random() * 80) * pitchSeed;
-                osc.frequency.setValueAtTime(base, now);
-                osc.frequency.linearRampToValueAtTime(base * 1.12, now + 0.05);
-                osc.frequency.linearRampToValueAtTime(base * 0.95, now + 0.1);
-
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(0.04, now + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
-
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.12);
-            }
-
-            playEveningBird() {
-                if (!this.initialized || this.ctx.state !== 'running') return;
-                const now = this.ctx.currentTime;
-
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-
-                const baseFreq = 2200 + Math.random() * 900;
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(baseFreq, now);
-                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.08);
-                osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.85, now + 0.18);
-
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(0.025, now + 0.04);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.23);
+                const dur = inWater ? 0.2 : 0.09;
+                const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) {
+                    d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, inWater ? 1.4 : 2.8);
+                }
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                const flt = this.ctx.createBiquadFilter();
+                flt.type = inWater ? 'bandpass' : 'lowpass';
+                flt.frequency.value = inWater ? 850 + Math.random() * 350 : 420 + Math.random() * 180;
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(isSprinting ? 0.2 : 0.12, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                src.connect(flt);
+                flt.connect(g);
+                g.connect(this.masterGain);
+                src.start(now);
             }
 
             update(dt, isMoving, isSprinting, inWater) {
                 if (!this.initialized) return;
-
-                this.birdTimer -= dt;
-                if (this.birdTimer <= 0) {
-                    this.playEveningBird();
-                    if (Math.random() > 0.5) {
-                        setTimeout(() => this.playEveningBird(), 260);
-                    }
-                    this.birdTimer = 5 + Math.random() * 9;
-                }
-
                 if (isMoving) {
-                    const interval = isSprinting ? 0.32 : 0.48;
                     this.stepTimer -= dt;
                     if (this.stepTimer <= 0) {
                         this.playFootstep(inWater, isSprinting);
-                        this.stepTimer = interval;
+                        this.stepTimer = isSprinting ? 0.31 : 0.48;
                     }
                 } else {
                     this.stepTimer = 0.05;
@@ -455,38 +717,65 @@
         const soundEngine = new SoundEngine();
 
         // ==========================================
-        // 2. SCENE, RENDERER & SUNSET SKY DOME
+        // 2. THREE.JS SCENE, SKY & LIGHTING
         // ==========================================
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0xd96b43, 0.0058);
+        scene.fog = new THREE.FogExp2(0xd96b43, 0.0048);
 
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
-
-        const renderer = new THREE.WebGLRenderer({
-            antialias: true,
-            powerPreference: "high-performance"
-        });
+        const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 2000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         renderer.domElement.id = 'game-canvas';
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.outputEncoding = THREE.sRGBEncoding;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.05;
+        renderer.toneMappingExposure = 1.08;
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         document.body.appendChild(renderer.domElement);
 
-        const sunDirection = new THREE.Vector3(-0.6, 0.14, -0.78).normalize();
+        const SKY_MODES = [
+            {
+                label: '🌅 Sunset',
+                fog: 0xd96b43,
+                top: 0x1b1938,
+                mid: 0x8e3b5c,
+                horizon: 0xff7b39,
+                sunDir: new THREE.Vector3(-0.6, 0.14, -0.78).normalize(),
+                sunColor: 0xff8c42,
+                sunInt: 1.9
+            },
+            {
+                label: '🌆 Twilight',
+                fog: 0x422a5c,
+                top: 0x0b0b1f,
+                mid: 0x3b235a,
+                horizon: 0xc8557c,
+                sunDir: new THREE.Vector3(-0.6, 0.04, -0.78).normalize(),
+                sunColor: 0xd972ff,
+                sunInt: 1.05
+            },
+            {
+                label: '🌄 Dawn',
+                fog: 0xe3966d,
+                top: 0x2a4570,
+                mid: 0xc26e75,
+                horizon: 0xffc382,
+                sunDir: new THREE.Vector3(0.6, 0.18, -0.75).normalize(),
+                sunColor: 0xffb870,
+                sunInt: 1.75
+            }
+        ];
+        let skyIdx = 0;
 
         const skyUniforms = {
-            sunDirection: { value: sunDirection },
-            topColor: { value: new THREE.Color(0x1b1938) },
-            midColor: { value: new THREE.Color(0x8e3b5c) },
-            horizonColor: { value: new THREE.Color(0xff7b39) },
+            sunDirection: { value: SKY_MODES[0].sunDir.clone() },
+            topColor: { value: new THREE.Color(SKY_MODES[0].top) },
+            midColor: { value: new THREE.Color(SKY_MODES[0].mid) },
+            horizonColor: { value: new THREE.Color(SKY_MODES[0].horizon) },
             sunColor: { value: new THREE.Color(0xfff1b8) }
         };
 
-        const skyGeo = new THREE.SphereGeometry(1000, 32, 24);
         const skyMat = new THREE.ShaderMaterial({
             uniforms: skyUniforms,
             side: THREE.BackSide,
@@ -494,9 +783,9 @@
             vertexShader: `
                 varying vec3 vWorldPosition;
                 void main() {
-                    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-                    vWorldPosition = worldPosition.xyz;
-                    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+                    vec4 wp = modelMatrix * vec4(position, 1.0);
+                    vWorldPosition = wp.xyz;
+                    gl_Position = projectionMatrix * viewMatrix * wp;
                 }
             `,
             fragmentShader: `
@@ -506,101 +795,101 @@
                 uniform vec3 horizonColor;
                 uniform vec3 sunColor;
                 varying vec3 vWorldPosition;
-
                 void main() {
                     vec3 dir = normalize(vWorldPosition);
                     float h = clamp(dir.y, 0.0, 1.0);
-
                     vec3 sky = mix(horizonColor, midColor, smoothstep(0.0, 0.28, h));
                     sky = mix(sky, topColor, smoothstep(0.25, 0.85, h));
-
                     float sunAmt = max(dot(dir, sunDirection), 0.0);
                     sky += horizonColor * pow(sunAmt, 6.0) * 0.45;
                     sky += sunColor * pow(sunAmt, 90.0) * 0.8;
                     sky += sunColor * smoothstep(0.9985, 0.9996, sunAmt) * 2.5;
-
                     gl_FragColor = vec4(sky, 1.0);
                 }
             `
         });
-        const skyDome = new THREE.Mesh(skyGeo, skyMat);
+        const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 24), skyMat);
         scene.add(skyDome);
 
-        // ==========================================
-        // 3. GOLDEN HOUR LIGHTING
-        // ==========================================
-        const hemiLight = new THREE.HemisphereLight(0xff9e6d, 0x2d3a2e, 0.78);
+        const hemiLight = new THREE.HemisphereLight(0xffa97a, 0x2d3a2e, 0.85);
         scene.add(hemiLight);
 
-        const sunLight = new THREE.DirectionalLight(0xff8c42, 1.85);
-        sunLight.position.copy(sunDirection).multiplyScalar(120);
+        const sunLight = new THREE.DirectionalLight(0xff8c42, 1.9);
+        sunLight.position.copy(SKY_MODES[0].sunDir).multiplyScalar(120);
         sunLight.castShadow = true;
-        sunLight.shadow.mapSize.width = 2048;
-        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.mapSize.set(1024, 1024);
         sunLight.shadow.camera.near = 10;
-        sunLight.shadow.camera.far = 300;
-        const d = 95;
-        sunLight.shadow.camera.left = -d;
-        sunLight.shadow.camera.right = d;
-        sunLight.shadow.camera.top = d;
-        sunLight.shadow.camera.bottom = -d;
+        sunLight.shadow.camera.far = 320;
+        const sd = 110;
+        sunLight.shadow.camera.left = -sd;
+        sunLight.shadow.camera.right = sd;
+        sunLight.shadow.camera.top = sd;
+        sunLight.shadow.camera.bottom = -sd;
         sunLight.shadow.bias = -0.0005;
         scene.add(sunLight);
 
         // ==========================================
-        // 4. TERRAIN MAP, LAKE, HOUSES, TREES & ROCKS
+        // 3. OPEN-WORLD TERRAIN, TRAILS & LANDMARKS
         // ==========================================
         const WATER_LEVEL = -0.6;
+        const campSpecs = [
+            { id: 'base',     name: 'Ranger Base Camp',       x: -6,  z: -6,  rotY: 0.4,  tentColor: 0xc95b36 },
+            { id: 'lake',     name: 'Golden Lake Camp',       x: 10,  z: -22, rotY: -0.5, tentColor: 0x3c7a89 },
+            { id: 'ridge',    name: 'Watchtower Ridge Camp',  x: -36, z: -56, rotY: 0.7,  tentColor: 0xd98a2b },
+            { id: 'stones',   name: 'Ancient Grove Camp',     x: 40,  z: 14,  rotY: -1.1, tentColor: 0x4b7f52 },
+            { id: 'deepwood', name: 'Deep Pines Outpost',     x: -45, z: 24,  rotY: 1.2,  tentColor: 0x8f4f6e }
+        ];
+        const houseSpecs = campSpecs;
 
-        const houseSpecs = [
-            { x: -14, z: -8, rotY: 0.35, width: 6.4, depth: 5.2, wallColor: 0x8c583a, roofColor: 0x4a251d },
-            { x: 15, z: -12, rotY: -0.45, width: 7.2, depth: 5.6, wallColor: 0x9e7b56, roofColor: 0x382829 },
-            { x: -24, z: -32, rotY: 0.8, width: 6.0, depth: 5.0, wallColor: 0x7d4e38, roofColor: 0x2f2428 },
-            { x: 6, z: -48, rotY: 0.15, width: 6.8, depth: 5.4, wallColor: 0x966b47, roofColor: 0x472820 }
+        const LANDMARKS = [
+            { id: 'base',     name: 'Ranger Base Camp',       x: -6,  z: -6,  radius: 16, found: true },
+            { id: 'lake',     name: 'Golden Lake Camp',       x: 12,  z: -26, radius: 15, found: false },
+            { id: 'tower',    name: 'Watchtower Ridge Camp',  x: -38, z: -62, radius: 15, found: false },
+            { id: 'stones',   name: 'Ancient Standing Stones',x: 46,  z: 18,  radius: 15, found: false },
+            { id: 'deepwood', name: 'Deep Pines Outpost',     x: -45, z: 24,  radius: 15, found: false }
         ];
 
-        function getTerrainHeight(x, z) {
-            const distFromSpawn = Math.sqrt(x * x + z * z);
-            const spawnFlatten = Math.min(1.0, distFromSpawn / 16.0);
+        function distToSegment(px, pz, ax, az, bx, bz) {
+            const dx = bx - ax, dz = bz - az;
+            const lenSq = dx * dx + dz * dz || 1;
+            const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+            return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+        }
 
-            const dxLake = x - 24;
-            const dzLake = z + 30;
-            const lakeDist = Math.sqrt(dxLake * dxLake + dzLake * dzLake);
-            const lakeDip = lakeDist < 21 ? -2.4 * Math.cos((lakeDist / 21) * (Math.PI / 2)) : 0;
+        function getTerrainHeight(x, z) {
+            const distFromSpawn = Math.hypot(x, z);
+            const spawnFlatten = Math.min(1.0, distFromSpawn / 18.0);
+            const lakeDist = Math.hypot(x - 24, z + 30);
+            const lakeDip = lakeDist < 22 ? -2.6 * Math.cos((lakeDist / 22) * (Math.PI / 2)) : 0;
 
             const hills =
-                Math.sin(x * 0.035) * Math.cos(z * 0.035) * 3.5 +
-                Math.sin(x * 0.08 + z * 0.06) * 0.95 +
-                Math.cos(x * 0.015 - z * 0.02) * 4.2;
+                Math.sin(x * 0.032) * Math.cos(z * 0.032) * 3.8 +
+                Math.sin(x * 0.075 + z * 0.055) * 1.05 +
+                Math.cos(x * 0.015 - z * 0.02) * 4.4;
 
             let h = hills * spawnFlatten + lakeDip;
 
             for (const hs of houseSpecs) {
-                const dx = x - hs.x;
-                const dz = z - hs.z;
-                const dist = Math.sqrt(dx * dx + dz * dz);
-                const padRadius = 6.5;
-                if (dist < padRadius + 4.0) {
-                    const padBase = Math.max(WATER_LEVEL + 0.9, Math.sin(hs.x * 0.035) * Math.cos(hs.z * 0.035) * 2.2);
-                    const t = Math.max(0, Math.min(1, (dist - padRadius) / 4.0));
+                const dist = Math.hypot(x - hs.x, z - hs.z);
+                if (dist < 10.5) {
+                    const padBase = Math.max(WATER_LEVEL + 0.9, Math.sin(hs.x * 0.032) * Math.cos(hs.z * 0.032) * 2.2);
+                    const t = Math.max(0, Math.min(1, (dist - 6.5) / 4.0));
                     const smoothT = t * t * (3 - 2 * t);
                     h = padBase * (1 - smoothT) + h * smoothT;
                 }
             }
-
             return h;
         }
 
-        const terrainSize = 520;
-        const terrainSegments = 190;
-        const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainSegments, terrainSegments);
+        const terrainSize = 560;
+        const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, 128, 128);
         terrainGeo.rotateX(-Math.PI / 2);
-
         const posAttr = terrainGeo.attributes.position;
         const colors = [];
-        const colorSand = new THREE.Color(0x9e8261);
-        const colorGrass = new THREE.Color(0x3b5e36);
-        const colorHighGrass = new THREE.Color(0x526b36);
+        const cSand = new THREE.Color(0xa68967);
+        const cTrail = new THREE.Color(0x7a5c43);
+        const cGrass = new THREE.Color(0x3a5f35);
+        const cHigh = new THREE.Color(0x556f38);
 
         for (let i = 0; i < posAttr.count; i++) {
             const x = posAttr.getX(i);
@@ -608,774 +897,742 @@
             const y = getTerrainHeight(x, z);
             posAttr.setY(i, y);
 
+            const onTrail =
+                distToSegment(x, z, 0, 0, 12, -26) < 2.2 ||
+                distToSegment(x, z, 0, 0, -38, -62) < 2.2 ||
+                distToSegment(x, z, 0, 0, 46, 18) < 2.2 ||
+                distToSegment(x, z, 0, 0, -45, 24) < 2.2;
+
             const c = new THREE.Color();
-            if (y < WATER_LEVEL + 0.45) {
-                c.copy(colorSand);
-            } else if (y < 3.0) {
-                c.copy(colorGrass).lerp(colorHighGrass, (y - WATER_LEVEL) / 3.5);
-            } else {
-                c.copy(colorHighGrass);
-            }
+            if (y < WATER_LEVEL + 0.45) c.copy(cSand);
+            else if (onTrail) c.copy(cTrail);
+            else if (y < 3.2) c.copy(cGrass).lerp(cHigh, (y - WATER_LEVEL) / 3.8);
+            else c.copy(cHigh);
+
             colors.push(c.r, c.g, c.b);
         }
-
         terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
         terrainGeo.computeVertexNormals();
 
-        const terrainMat = new THREE.MeshStandardMaterial({
-            vertexColors: true,
-            roughness: 0.92,
-            metalness: 0.02
-        });
-        const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+        const terrainMesh = new THREE.Mesh(
+            terrainGeo,
+            new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.02 })
+        );
         terrainMesh.receiveShadow = true;
         scene.add(terrainMesh);
 
-        const waterGeo = new THREE.PlaneGeometry(520, 520);
-        waterGeo.rotateX(-Math.PI / 2);
-        const waterMat = new THREE.MeshStandardMaterial({
-            color: 0xd96b43,
-            emissive: 0x3a1810,
-            roughness: 0.15,
-            metalness: 0.85,
-            transparent: true,
-            opacity: 0.86
-        });
-        const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+        const waterMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(560, 560).rotateX(-Math.PI / 2),
+            new THREE.MeshStandardMaterial({
+                color: 0xd96b43,
+                emissive: 0x3a1810,
+                roughness: 0.14,
+                metalness: 0.85,
+                transparent: true,
+                opacity: 0.86
+            })
+        );
         waterMesh.position.y = WATER_LEVEL;
         scene.add(waterMesh);
 
         const colliders = [];
 
         function isClearOfHousesAndLake(x, z, buffer = 2.5) {
-            const y = getTerrainHeight(x, z);
-            if (y < WATER_LEVEL + 0.4) return false;
-
+            if (getTerrainHeight(x, z) < WATER_LEVEL + 0.4) return false;
             for (const hs of houseSpecs) {
-                const dx = x - hs.x;
-                const dz = z - hs.z;
-                if (Math.sqrt(dx * dx + dz * dz) < Math.max(hs.width, hs.depth) * 0.75 + buffer) {
-                    return false;
-                }
+                if (Math.hypot(x - hs.x, z - hs.z) < 4.2 + buffer) return false;
             }
             return true;
         }
 
-        function createHouses() {
-            const doorMat = new THREE.MeshStandardMaterial({ color: 0x361e14, roughness: 0.8 });
-            const windowMat = new THREE.MeshStandardMaterial({
-                color: 0xffd28a,
-                emissive: 0xff8c24,
-                emissiveIntensity: 1.15,
-                roughness: 0.3
+        // Forest Camps (Tents, Campfires, Log Benches, Crates)
+        (function createForestCamps() {
+            const woodMat = new THREE.MeshStandardMaterial({ color: 0x4d2e1b, roughness: 0.9 });
+            const crateMat = new THREE.MeshStandardMaterial({ color: 0x7d5836, roughness: 0.85 });
+            const fireMat = new THREE.MeshBasicMaterial({ color: 0xff6b2b });
+
+            campSpecs.forEach(cs => {
+                const g = new THREE.Group();
+                const gy = getTerrainHeight(cs.x, cs.z);
+                g.position.set(cs.x, gy, cs.z);
+                g.rotation.y = cs.rotY;
+
+                // A-frame Prism Tent
+                const tentGeo = new THREE.ConeGeometry(2.4, 2.7, 4);
+                tentGeo.rotateY(Math.PI / 4);
+                const tent = new THREE.Mesh(tentGeo, new THREE.MeshStandardMaterial({ color: cs.tentColor, roughness: 0.85 }));
+                tent.position.set(-2.2, 1.35, -1.2);
+                tent.scale.set(1.15, 1, 1.45);
+                tent.castShadow = true;
+                tent.receiveShadow = true;
+                g.add(tent);
+
+                // Second smaller tent
+                const tent2 = new THREE.Mesh(tentGeo, new THREE.MeshStandardMaterial({ color: 0xd9c29c, roughness: 0.9 }));
+                tent2.position.set(2.4, 1.0, -2.0);
+                tent2.scale.set(0.85, 0.75, 1.1);
+                tent2.rotation.y = -0.6;
+                tent2.castShadow = true;
+                g.add(tent2);
+
+                // Campfire in center of camp
+                for (let i = 0; i < 4; i++) {
+                    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.5, 6), woodMat);
+                    log.rotation.z = Math.PI / 2;
+                    log.rotation.y = (i * Math.PI) / 4;
+                    log.position.set(0, 0.12, 1.2);
+                    g.add(log);
+                }
+                const flame = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.95, 6), fireMat);
+                flame.position.set(0, 0.55, 1.2);
+                g.add(flame);
+
+                const fireLight = new THREE.PointLight(0xff7722, 2.2, 20);
+                fireLight.position.set(0, 1.2, 1.2);
+                g.add(fireLight);
+                campLights.push(fireLight);
+
+                // Log bench + Supply crate
+                const bench = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 2.4, 7), woodMat);
+                bench.rotation.z = Math.PI / 2;
+                bench.position.set(0, 0.24, 3.1);
+                bench.castShadow = true;
+                g.add(bench);
+
+                const crate = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.85), crateMat);
+                crate.position.set(-2.8, 0.425, 1.4);
+                crate.castShadow = true;
+                g.add(crate);
+
+                scene.add(g);
+                colliders.push({ x: cs.x - Math.cos(cs.rotY) * 2.2, z: cs.z - Math.sin(cs.rotY) * 2.2, radius: 1.9 });
             });
-            const chimneyMat = new THREE.MeshStandardMaterial({ color: 0x5c4b46, roughness: 0.95 });
+        })();
 
-            houseSpecs.forEach((hs) => {
-                const group = new THREE.Group();
-                const groundY = getTerrainHeight(hs.x, hs.z);
-                group.position.set(hs.x, groundY, hs.z);
-                group.rotation.y = hs.rotY;
+        // Online Duck.glb models floating on Golden Lake
+        const lakeDucks = [];
+        (function spawnLakeDucks() {
+            const duckSpots = [{ x: 20, z: -28 }, { x: 26, z: -32 }, { x: 22, z: -35 }];
+            duckSpots.forEach((ds, idx) => {
+                const holder = new THREE.Object3D();
+                holder.position.set(ds.x, WATER_LEVEL + 0.05, ds.z);
+                holder.rotation.y = idx * 2.1;
+                const fb = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffd166 }));
+                holder.add(fb);
+                scene.add(holder);
+                lakeDucks.push({ holder, baseX: ds.x, baseZ: ds.z, phase: idx * 1.7 });
 
-                const wallHeight = 3.1;
-                const wallMat = new THREE.MeshStandardMaterial({ color: hs.wallColor, roughness: 0.85 });
-                const walls = new THREE.Mesh(new THREE.BoxGeometry(hs.width, wallHeight, hs.depth), wallMat);
-                walls.position.y = wallHeight / 2;
-                walls.castShadow = true;
-                walls.receiveShadow = true;
-                group.add(walls);
-
-                const roofHeight = 2.1;
-                const roofMat = new THREE.MeshStandardMaterial({ color: hs.roofColor, roughness: 0.8 });
-                const roofGeo = new THREE.ConeGeometry(Math.max(hs.width, hs.depth) * 0.78, roofHeight, 4);
-                roofGeo.rotateY(Math.PI / 4);
-                const roof = new THREE.Mesh(roofGeo, roofMat);
-                roof.position.y = wallHeight + roofHeight / 2 - 0.1;
-                roof.scale.set(hs.width / Math.max(hs.width, hs.depth), 1, hs.depth / Math.max(hs.width, hs.depth));
-                roof.castShadow = true;
-                group.add(roof);
-
-                const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.8, 0.75), chimneyMat);
-                chimney.position.set(hs.width * 0.25, wallHeight + roofHeight * 0.65, -hs.depth * 0.15);
-                chimney.castShadow = true;
-                group.add(chimney);
-
-                const door = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.95, 0.15), doorMat);
-                door.position.set(0, 0.975, hs.depth / 2 + 0.05);
-                group.add(door);
-
-                const winGeo = new THREE.BoxGeometry(0.9, 0.9, 0.14);
-                const winFrontL = new THREE.Mesh(winGeo, windowMat);
-                winFrontL.position.set(-hs.width * 0.28, 1.65, hs.depth / 2 + 0.05);
-                const winFrontR = new THREE.Mesh(winGeo, windowMat);
-                winFrontR.position.set(hs.width * 0.28, 1.65, hs.depth / 2 + 0.05);
-                group.add(winFrontL, winFrontR);
-
-                const sideWinGeo = new THREE.BoxGeometry(0.14, 0.9, 0.95);
-                const winSideL = new THREE.Mesh(sideWinGeo, windowMat);
-                winSideL.position.set(-hs.width / 2 - 0.05, 1.65, 0);
-                const winSideR = new THREE.Mesh(sideWinGeo, windowMat);
-                winSideR.position.set(hs.width / 2 + 0.05, 1.65, 0);
-                group.add(winSideL, winSideR);
-
-                const step = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.25, 0.8), chimneyMat);
-                step.position.set(0, 0.125, hs.depth / 2 + 0.45);
-                step.receiveShadow = true;
-                group.add(step);
-
-                scene.add(group);
-                colliders.push({
-                    x: hs.x,
-                    z: hs.z,
-                    radius: Math.max(hs.width, hs.depth) * 0.56
-                });
+                if (typeof THREE.GLTFLoader === 'function') {
+                    new THREE.GLTFLoader().load(
+                        'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Duck/glTF-Binary/Duck.glb',
+                        gltf => {
+                            holder.remove(fb);
+                            gltf.scene.scale.set(0.45, 0.45, 0.45);
+                            holder.add(gltf.scene);
+                        },
+                        undefined,
+                        () => {}
+                    );
+                }
             });
-        }
-        createHouses();
+        })();
 
-        function createForest() {
+        // Wooden Lake Pier
+        (function createLakeDock() {
+            const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b442a, roughness: 0.9 });
+            const dock = new THREE.Group();
+            dock.position.set(12, WATER_LEVEL + 0.22, -26);
+            dock.rotation.y = -0.35;
+            const deck = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 8.5), woodMat);
+            deck.castShadow = true;
+            deck.receiveShadow = true;
+            dock.add(deck);
+            for (let z = -3.6; z <= 3.6; z += 2.4) {
+                for (const x of [-1.1, 1.1]) {
+                    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.8, 6), woodMat);
+                    post.position.set(x, -0.5, z);
+                    dock.add(post);
+                }
+            }
+            scene.add(dock);
+        })();
+
+        // Watchtower Ridge
+        const campLights = [];
+        (function createWatchtower() {
+            const x = -38, z = -62;
+            const y = getTerrainHeight(x, z);
+            const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a24, roughness: 0.9 });
+            const g = new THREE.Group();
+            g.position.set(x, y, z);
+
+            for (const px of [-1.5, 1.5]) {
+                for (const pz of [-1.5, 1.5]) {
+                    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 9.5, 0.32), woodMat);
+                    leg.position.set(px, 4.75, pz);
+                    leg.castShadow = true;
+                    g.add(leg);
+                }
+            }
+            const plat = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.35, 4.2), woodMat);
+            plat.position.y = 7.6;
+            g.add(plat);
+
+            const beacon = new THREE.Mesh(
+                new THREE.SphereGeometry(0.42, 10, 10),
+                new THREE.MeshBasicMaterial({ color: 0xffb703 })
+            );
+            beacon.position.y = 9.8;
+            g.add(beacon);
+
+            const pt = new THREE.PointLight(0xff9a3c, 2.2, 26);
+            pt.position.y = 9.8;
+            g.add(pt);
+            campLights.push(pt);
+
+            scene.add(g);
+            colliders.push({ x, z, radius: 2.3 });
+        })();
+
+        // Ancient Standing Stones
+        (function createStandingStones() {
+            const cx = 46, cz = 18;
+            const stoneMat = new THREE.MeshStandardMaterial({ color: 0x4c4856, roughness: 0.95 });
+            const runeMat = new THREE.MeshBasicMaterial({ color: 0x48cae4 });
+            for (let i = 0; i < 6; i++) {
+                const ang = (i / 6) * Math.PI * 2;
+                const sx = cx + Math.cos(ang) * 5.2;
+                const sz = cz + Math.sin(ang) * 5.2;
+                const sy = getTerrainHeight(sx, sz);
+                const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 3.8, 0.85), stoneMat);
+                pillar.position.set(sx, sy + 1.8, sz);
+                pillar.rotation.y = -ang;
+                pillar.castShadow = true;
+                scene.add(pillar);
+
+                const rune = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.2, 0.9), runeMat);
+                rune.position.set(sx, sy + 2.1, sz);
+                rune.rotation.y = -ang;
+                scene.add(rune);
+                colliders.push({ x: sx, z: sz, radius: 0.85 });
+            }
+        })();
+
+        // Pinewood Campfire
+        (function createCampfire() {
+            const x = -45, z = 24;
+            const y = getTerrainHeight(x, z);
+            const g = new THREE.Group();
+            g.position.set(x, y, z);
+
+            const logMat = new THREE.MeshStandardMaterial({ color: 0x3b2214, roughness: 0.9 });
+            for (let i = 0; i < 4; i++) {
+                const log = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.8, 6), logMat);
+                log.rotation.z = Math.PI / 2;
+                log.rotation.y = (i * Math.PI) / 4;
+                log.position.y = 0.14;
+                g.add(log);
+            }
+            const flame = new THREE.Mesh(
+                new THREE.ConeGeometry(0.45, 1.1, 6),
+                new THREE.MeshBasicMaterial({ color: 0xff6b2b })
+            );
+            flame.position.y = 0.65;
+            g.add(flame);
+
+            const light = new THREE.PointLight(0xff7722, 2.4, 22);
+            light.position.y = 1.2;
+            g.add(light);
+            campLights.push(light);
+            scene.add(g);
+        })();
+
+        // Forest & Rocks
+        (function createForest() {
             const treeCoords = [];
-
-            for (let i = 0; i < 320; i++) {
+            for (let i = 0; i < 520; i++) {
                 const goldenAngle = i * 2.39996323;
-                const r = 10 + Math.sqrt(i / 320) * 165;
+                const r = 12 + Math.sqrt(i / 520) * 185;
                 const x = Math.cos(goldenAngle) * r;
                 const z = Math.sin(goldenAngle) * r - 15;
-
-                if (isClearOfHousesAndLake(x, z, 2.2)) {
+                if (isClearOfHousesAndLake(x, z, 2.4)) {
                     const y = getTerrainHeight(x, z);
-                    const scale = 0.75 + ((i * 37) % 10) * 0.085;
+                    const scale = 0.78 + ((i * 37) % 10) * 0.085;
                     treeCoords.push({ x, y, z, scale });
                     colliders.push({ x, z, radius: 0.45 * scale });
                 }
             }
 
-            const trunkGeo = new THREE.CylinderGeometry(0.22, 0.38, 2.6, 7);
-            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d281c, roughness: 0.9 });
-
-            const tier1Geo = new THREE.ConeGeometry(2.1, 3.2, 8);
-            const tier2Geo = new THREE.ConeGeometry(1.6, 2.8, 8);
-            const tier3Geo = new THREE.ConeGeometry(1.1, 2.4, 8);
+            const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.38, 2.6, 7), new THREE.MeshStandardMaterial({ color: 0x3d281c, roughness: 0.9 }), treeCoords.length);
             const leafMat = new THREE.MeshStandardMaterial({ color: 0x223d26, roughness: 0.85 });
-
-            const count = treeCoords.length;
-            const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
-            const tier1 = new THREE.InstancedMesh(tier1Geo, leafMat, count);
-            const tier2 = new THREE.InstancedMesh(tier2Geo, leafMat, count);
-            const tier3 = new THREE.InstancedMesh(tier3Geo, leafMat, count);
-
-            trunks.castShadow = true;
-            tier1.castShadow = true;
-            tier2.castShadow = true;
-            tier3.castShadow = true;
+            const t1 = new THREE.InstancedMesh(new THREE.ConeGeometry(2.1, 3.2, 8), leafMat, treeCoords.length);
+            const t2 = new THREE.InstancedMesh(new THREE.ConeGeometry(1.6, 2.8, 8), leafMat, treeCoords.length);
+            const t3 = new THREE.InstancedMesh(new THREE.ConeGeometry(1.1, 2.4, 8), leafMat, treeCoords.length);
+            [trunks, t1, t2, t3].forEach(m => { m.castShadow = true; });
 
             const dummy = new THREE.Object3D();
-
             treeCoords.forEach((t, i) => {
                 dummy.scale.set(t.scale, t.scale, t.scale);
                 dummy.rotation.y = (i * 1.7) % (Math.PI * 2);
-
-                dummy.position.set(t.x, t.y + 1.3 * t.scale, t.z);
-                dummy.updateMatrix();
-                trunks.setMatrixAt(i, dummy.matrix);
-
-                dummy.position.set(t.x, t.y + 3.2 * t.scale, t.z);
-                dummy.updateMatrix();
-                tier1.setMatrixAt(i, dummy.matrix);
-
-                dummy.position.set(t.x, t.y + 4.8 * t.scale, t.z);
-                dummy.updateMatrix();
-                tier2.setMatrixAt(i, dummy.matrix);
-
-                dummy.position.set(t.x, t.y + 6.2 * t.scale, t.z);
-                dummy.updateMatrix();
-                tier3.setMatrixAt(i, dummy.matrix);
+                dummy.position.set(t.x, t.y + 1.3 * t.scale, t.z); dummy.updateMatrix(); trunks.setMatrixAt(i, dummy.matrix);
+                dummy.position.set(t.x, t.y + 3.2 * t.scale, t.z); dummy.updateMatrix(); t1.setMatrixAt(i, dummy.matrix);
+                dummy.position.set(t.x, t.y + 4.8 * t.scale, t.z); dummy.updateMatrix(); t2.setMatrixAt(i, dummy.matrix);
+                dummy.position.set(t.x, t.y + 6.2 * t.scale, t.z); dummy.updateMatrix(); t3.setMatrixAt(i, dummy.matrix);
             });
+            scene.add(trunks, t1, t2, t3);
+        })();
 
-            scene.add(trunks, tier1, tier2, tier3);
-        }
-        createForest();
-
-        function createRocks() {
-            const rockGeo = new THREE.DodecahedronGeometry(1.1, 1);
-            const rockMat = new THREE.MeshStandardMaterial({ color: 0x5c534e, roughness: 0.95 });
-            const rockCount = 70;
-            const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rockCount);
-            rocks.castShadow = true;
-            rocks.receiveShadow = true;
-
-            const dummy = new THREE.Object3D();
-            for (let i = 0; i < rockCount; i++) {
-                const x = Math.sin(i * 12.9898) * 110;
-                const z = Math.cos(i * 78.233) * 110 - 10;
-                if (!isClearOfHousesAndLake(x, z, 2.0)) continue;
-
-                const y = getTerrainHeight(x, z);
-                dummy.position.set(x, y + 0.2, z);
-                dummy.rotation.set(i * 0.5, i * 1.1, i * 0.3);
-                const sx = 0.6 + (i % 4) * 0.45;
-                const sy = 0.4 + (i % 3) * 0.3;
-                const sz = 0.6 + ((i + 1) % 4) * 0.4;
-                dummy.scale.set(sx, sy, sz);
-                dummy.updateMatrix();
-                rocks.setMatrixAt(i, dummy.matrix);
+        // Drifting Clouds & Fireflies
+        const cloudMeshes = [];
+        (function createSkyClouds() {
+            const cMat = new THREE.MeshBasicMaterial({ color: 0xffb38a, transparent: true, opacity: 0.38 });
+            for (let i = 0; i < 16; i++) {
+                const cloud = new THREE.Mesh(new THREE.BoxGeometry(22 + Math.random() * 24, 3.5, 12 + Math.random() * 14), cMat);
+                cloud.position.set((Math.random() - 0.5) * 320, 48 + Math.random() * 22, (Math.random() - 0.5) * 320);
+                scene.add(cloud);
+                cloudMeshes.push(cloud);
             }
-            scene.add(rocks);
+        })();
+
+        const fireflyGeo = new THREE.BufferGeometry();
+        const fireflyCount = 120;
+        const fireflyPos = new Float32Array(fireflyCount * 3);
+        for (let i = 0; i < fireflyCount; i++) {
+            const fx = (Math.random() - 0.5) * 180;
+            const fz = (Math.random() - 0.5) * 180;
+            fireflyPos[i * 3] = fx;
+            fireflyPos[i * 3 + 1] = getTerrainHeight(fx, fz) + 1.2 + Math.random() * 3.5;
+            fireflyPos[i * 3 + 2] = fz;
         }
-        createRocks();
+        fireflyGeo.setAttribute('position', new THREE.BufferAttribute(fireflyPos, 3));
+        const fireflies = new THREE.Points(fireflyGeo, new THREE.PointsMaterial({ color: 0xffd166, size: 0.28, transparent: true, opacity: 0.85 }));
+        scene.add(fireflies);
 
         // ==========================================
-        // 5. FRIENDLY NPCs YOU CAN TALK WITH
+        // 4. VILLAGERS & BISONS
         // ==========================================
         const npcs = [];
+        const metVillagers = new Set();
 
         class VillagerNPC {
             constructor(config) {
                 this.name = config.name;
                 this.role = config.role;
                 this.lines = config.lines;
-                this.voicePitch = config.voicePitch || 1.0;
                 this.lineIndex = 0;
-
                 this.group = new THREE.Group();
-                const groundY = getTerrainHeight(config.x, config.z);
-                this.group.position.set(config.x, groundY, config.z);
+                this.group.position.set(config.x, getTerrainHeight(config.x, config.z), config.z);
                 this.baseRotationY = config.rotY || 0;
                 this.group.rotation.y = this.baseRotationY;
 
-                const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b490, roughness: 0.7 });
-                const shirtMat = new THREE.MeshStandardMaterial({ color: config.shirtColor, roughness: 0.8 });
-                const pantsMat = new THREE.MeshStandardMaterial({ color: config.pantsColor, roughness: 0.85 });
-                const hairMat = new THREE.MeshStandardMaterial({ color: config.hairColor, roughness: 0.8 });
+                const skin = new THREE.MeshStandardMaterial({ color: 0xe6b490, roughness: 0.7 });
+                const shirt = new THREE.MeshStandardMaterial({ color: config.shirtColor, roughness: 0.8 });
+                const pants = new THREE.MeshStandardMaterial({ color: config.pantsColor, roughness: 0.85 });
+                const hair = new THREE.MeshStandardMaterial({ color: config.hairColor, roughness: 0.8 });
 
                 const legGeo = new THREE.BoxGeometry(0.22, 0.75, 0.22);
-                const leftLeg = new THREE.Mesh(legGeo, pantsMat);
-                leftLeg.position.set(-0.14, 0.375, 0);
-                leftLeg.castShadow = true;
-
-                const rightLeg = new THREE.Mesh(legGeo, pantsMat);
-                rightLeg.position.set(0.14, 0.375, 0);
-                rightLeg.castShadow = true;
-
-                const torso = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.75, 0.32), shirtMat);
-                torso.position.y = 1.12;
-                torso.castShadow = true;
-
+                const lL = new THREE.Mesh(legGeo, pants); lL.position.set(-0.14, 0.375, 0); lL.castShadow = true;
+                const rL = new THREE.Mesh(legGeo, pants); rL.position.set(0.14, 0.375, 0); rL.castShadow = true;
+                const torso = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.75, 0.32), shirt); torso.position.y = 1.12; torso.castShadow = true;
                 const armGeo = new THREE.BoxGeometry(0.18, 0.65, 0.18);
-                const leftArm = new THREE.Mesh(armGeo, shirtMat);
-                leftArm.position.set(-0.4, 1.12, 0);
-                leftArm.castShadow = true;
+                const lA = new THREE.Mesh(armGeo, shirt); lA.position.set(-0.4, 1.12, 0);
+                const rA = new THREE.Mesh(armGeo, shirt); rA.position.set(0.4, 1.12, 0);
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), skin); head.position.y = 1.72; head.castShadow = true;
+                const hM = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.45), hair); hM.position.y = 1.95;
 
-                const rightArm = new THREE.Mesh(armGeo, shirtMat);
-                rightArm.position.set(0.4, 1.12, 0);
-                rightArm.castShadow = true;
-
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), skinMat);
-                head.position.y = 1.72;
-                head.castShadow = true;
-
-                const hair = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 0.45), hairMat);
-                hair.position.y = 1.95;
-                hair.castShadow = true;
-
-                this.group.add(leftLeg, rightLeg, torso, leftArm, rightArm, head, hair);
+                this.group.add(lL, rL, torso, lA, rA, head, hM);
                 scene.add(this.group);
-
                 colliders.push({ x: config.x, z: config.z, radius: 0.55 });
             }
 
             update(time, playerPos) {
-                this.group.position.y = getTerrainHeight(this.group.position.x, this.group.position.z);
                 const dx = playerPos.x - this.group.position.x;
                 const dz = playerPos.z - this.group.position.z;
-                const dist = Math.sqrt(dx * dx + dz * dz);
-
-                if (dist < 6.0) {
-                    const targetAngle = Math.atan2(dx, dz);
-                    this.group.rotation.y = targetAngle;
+                if (Math.hypot(dx, dz) < 6.5) {
+                    this.group.rotation.y = Math.atan2(dx, dz);
                 } else {
-                    this.group.rotation.y = this.baseRotationY + Math.sin(time * 0.8 + this.voicePitch) * 0.08;
+                    this.group.rotation.y = this.baseRotationY + Math.sin(time * 0.8) * 0.08;
                 }
-            }
-
-            getCurrentLine() {
-                return this.lines[this.lineIndex];
-            }
-
-            advanceLine() {
-                this.lineIndex = (this.lineIndex + 1) % this.lines.length;
-                return this.getCurrentLine();
             }
         }
 
-        const npcConfigs = [
-            {
-                name: "Rowan",
-                role: "Cabin Keeper",
-                x: -11.5,
-                z: -4.2,
-                rotY: 0.4,
-                shirtColor: 0xc94a38,
-                pantsColor: 0x2f3542,
-                hairColor: 0x3b2314,
-                voicePitch: 0.92,
-                lines: [
-                    "Evening! Best time of day to be out here—watch how the orange light hits the pines.",
-                    "My cabin's right behind me. The windows glow warm as soon as dusk settles in.",
-                    "If you head east past the trees, you'll find a quiet pond where the sunset reflects on the water."
-                ]
-            },
-            {
-                name: "Mira",
-                role: "Herbalist",
-                x: 12.2,
-                z: -7.8,
-                rotY: -0.5,
-                shirtColor: 0x3b7a57,
-                pantsColor: 0x4a3b2c,
-                hairColor: 0x6e3b23,
-                voicePitch: 1.18,
-                lines: [
-                    "Oh, hello traveler! I'm gathering evening herbs along the edge of the clearing.",
-                    "The bisons around the meadow are peaceful if you keep a calm pace.",
-                    "Listen closely to the breeze—it picks up right around sunset."
-                ]
-            },
-            {
-                name: "Tomas",
-                role: "Woodcarver",
-                x: -20.5,
-                z: -27.5,
-                rotY: 0.9,
-                shirtColor: 0xd98a2b,
-                pantsColor: 0x2c3e50,
-                hairColor: 0x222024,
-                voicePitch: 0.85,
-                lines: [
-                    "Welcome to the upper ridge. Quiet up here, isn't it?",
-                    "I carved the beams for a couple of the houses around the valley.",
-                    "Take your time walking the hills—there's no rush at dusk."
-                ]
-            },
-            {
-                name: "Clara",
-                role: "Lakeside Angler",
-                x: 10.5,
-                z: -24.5,
-                rotY: -0.9,
-                shirtColor: 0x3c6e9c,
-                pantsColor: 0x3d352e,
-                hairColor: 0x8c5828,
-                voicePitch: 1.12,
-                lines: [
-                    "The water gets like glass right as the sun dips toward the horizon.",
-                    "Watch your step if you wade into the shallow edge—you'll hear the splash.",
-                    "Another house sits further north past the pines if you want to explore more."
-                ]
-            }
-        ];
+        [
+            { name: "Rowan", role: "Cabin Keeper", x: -11.5, z: -4.2, rotY: 0.4, shirtColor: 0xc94a38, pantsColor: 0x2f3542, hairColor: 0x3b2314, lines: ["Evening! Best time of day to explore Sunset Valley.", "Head north-west to see the glowing Watchtower Ridge!", "Or follow the east trail out to the Ancient Standing Stones."] },
+            { name: "Mira", role: "Herbalist", x: 12.2, z: -7.8, rotY: -0.5, shirtColor: 0x3b7a57, pantsColor: 0x4a3b2c, hairColor: 0x6e3b23, lines: ["Hello traveler! Notice the fireflies waking up around the pines.", "Try switching between Sunset, Twilight, and Dawn in the top-right!", "You can also load your own online nature MP3s in Online Audio."] },
+            { name: "Tomas", role: "Woodcarver", x: -20.5, z: -27.5, rotY: 0.9, shirtColor: 0xd98a2b, pantsColor: 0x2c3e50, hairColor: 0x222024, lines: ["I built the wooden pier over Golden Lake just east of here.", "Watch the sunset reflect on the water from the end of the dock."] },
+            { name: "Clara", role: "Lakeside Angler", x: 10.5, z: -24.5, rotY: -0.9, shirtColor: 0x3c6e9c, pantsColor: 0x3d352e, hairColor: 0x8c5828, lines: ["Welcome to Golden Lake Dock!", "If you wade into the shallow edge, you'll hear the water splash."] }
+        ].forEach(cfg => npcs.push(new VillagerNPC(cfg)));
 
-        npcConfigs.forEach(cfg => npcs.push(new VillagerNPC(cfg)));
-
-        // ==========================================
-        // 6. WILDLIFE (BISONS PLACED ON TERRAIN)
-        // ==========================================
-        class Bison {
-            constructor(x, z) {
-                this.mesh = new THREE.Object3D();
-                const y = getTerrainHeight(x, z);
-                this.mesh.position.set(x, y, z);
-                this.mesh.rotation.y = Math.random() * Math.PI * 2;
-
-                const fallbackGroup = new THREE.Group();
-                const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.9 });
-                const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 2.0), bodyMat);
-                body.position.y = 1.1;
-                body.castShadow = true;
-                const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), bodyMat);
-                head.position.set(0, 1.2, 1.2);
-                head.castShadow = true;
-                fallbackGroup.add(body, head);
-                this.mesh.add(fallbackGroup);
-
-                const loader = new THREE.GLTFLoader();
-                loader.load(
+        // Bisons
+        [
+            { x: -3, z: -16 }, { x: -15, z: -18 }, { x: 6, z: -18 }, { x: -12, z: -40 }, { x: 18, z: -52 }, { x: 36, z: -16 }
+        ].forEach(pos => {
+            if (!isClearOfHousesAndLake(pos.x, pos.z, 2.0)) return;
+            const m = new THREE.Object3D();
+            m.position.set(pos.x, getTerrainHeight(pos.x, pos.z), pos.z);
+            m.rotation.y = Math.random() * Math.PI * 2;
+            const mat = new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.9 });
+            const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 2.0), mat); body.position.y = 1.1; body.castShadow = true;
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), mat); head.position.set(0, 1.2, 1.2); head.castShadow = true;
+            const fb = new THREE.Group(); fb.add(body, head); m.add(fb);
+            scene.add(m);
+            if (typeof THREE.GLTFLoader === 'function') {
+                new THREE.GLTFLoader().load(
                     'https://raw.githubusercontent.com/canastasiou/browser-fps-game/main/models/bison.glb',
-                    (gltf) => {
-                        this.mesh.remove(fallbackGroup);
-                        this.mesh.add(gltf.scene);
-                        gltf.scene.scale.set(1, 1, 1);
-                        gltf.scene.rotation.y = 0.5 * Math.PI;
-                        gltf.scene.traverse((child) => {
-                            if (child.isMesh) {
-                                child.castShadow = true;
-                                child.receiveShadow = true;
-                                child.material = new THREE.MeshStandardMaterial({
-                                    color: 0x3b281c,
-                                    roughness: 0.85
-                                });
-                            }
-                        });
+                    gltf => {
+                        m.remove(fb);
+                        m.add(gltf.scene);
+                        gltf.scene.rotation.y = Math.PI * 0.5;
+                        gltf.scene.traverse(c => { if (c.isMesh) { c.castShadow = true; c.material = mat; } });
                     },
                     undefined,
                     () => {}
                 );
             }
-        }
-
-        const bisonCoords = [
-            { x: -3, z: -16 },
-            { x: -15, z: -18 },
-            { x: 6, z: -18 },
-            { x: -12, z: -40 },
-            { x: 18, z: -52 },
-            { x: 36, z: -16 }
-        ];
-        bisonCoords.forEach(pos => {
-            if (isClearOfHousesAndLake(pos.x, pos.z, 2.0)) {
-                const bison = new Bison(pos.x, pos.z);
-                scene.add(bison.mesh);
-            }
         });
 
         // ==========================================
-        // 7. DIALOGUE SYSTEM & PLAYER CONTROLS
+        // 5. PLAYER, INPUT, DIALOGUE & MINIMAP
         // ==========================================
-        const talkPromptEl = document.getElementById('talk-prompt');
-        const dialogueBoxEl = document.getElementById('dialogue-box');
-        const dialogueNameEl = document.getElementById('dialogue-name');
-        const dialogueRoleEl = document.getElementById('dialogue-role');
-        const dialogueTextEl = document.getElementById('dialogue-text');
-        const nextLineBtn = document.getElementById('next-line-btn');
-        const closeDlgBtn = document.getElementById('close-dlg-btn');
-
-        let activeNPC = null;
-        let nearbyNPC = null;
-
-        function openOrAdvanceDialogue(npc) {
-            if (!npc) return;
-            soundEngine.init();
-
-            if (activeNPC !== npc) {
-                activeNPC = npc;
-                dialogueNameEl.textContent = npc.name;
-                dialogueRoleEl.textContent = npc.role;
-                dialogueTextEl.textContent = npc.getCurrentLine();
-                dialogueBoxEl.style.display = 'block';
-                if (document.pointerLockElement === renderer.domElement && document.exitPointerLock) {
-                    document.exitPointerLock();
-                }
-            } else {
-                dialogueTextEl.textContent = npc.advanceLine();
-            }
-            soundEngine.playVoiceBlip(npc.voicePitch);
-        }
-
-        function closeDialogue() {
-            activeNPC = null;
-            dialogueBoxEl.style.display = 'none';
-        }
-
-        nextLineBtn.addEventListener('click', () => {
-            if (activeNPC) {
-                dialogueTextEl.textContent = activeNPC.advanceLine();
-                soundEngine.playVoiceBlip(activeNPC.voicePitch);
-            }
-        });
-
-        closeDlgBtn.addEventListener('click', closeDialogue);
-
         const player = {
             position: new THREE.Vector3(0, getTerrainHeight(0, 0) + 1.7, 0),
             rotation: 0,
             verticalRotation: 0,
-            walkSpeed: 0.18,
-            sprintSpeed: 0.34,
-            rotationSpeed: 0.04,
+            walkSpeed: 0.19,
+            sprintSpeed: 0.36,
             radius: 0.5,
+            vy: 0,
+            grounded: true,
             bobTimer: 0
         };
 
-        const moveState = {
-            forward: false,
-            backward: false,
-            left: false,
-            right: false,
-            sprint: false,
-            lookLeft: false,
-            lookRight: false,
-            lookUp: false,
-            lookDown: false
-        };
+        const moveState = { forward: false, backward: false, left: false, right: false, sprint: false };
+        let activeNPC = null;
+        let nearbyNPC = null;
 
-        document.addEventListener('keydown', (event) => {
+        const dialogueBox = document.getElementById('dialogue-box');
+        function openOrAdvanceDialogue(npc) {
+            if (!npc) return;
             soundEngine.init();
-
-            if (event.code === 'Escape' && activeNPC) {
-                closeDialogue();
-                return;
-            }
-
-            if (event.code === 'KeyE') {
-                if (activeNPC) {
-                    dialogueTextEl.textContent = activeNPC.advanceLine();
-                    soundEngine.playVoiceBlip(activeNPC.voicePitch);
-                } else if (nearbyNPC) {
-                    openOrAdvanceDialogue(nearbyNPC);
+            if (activeNPC !== npc) {
+                activeNPC = npc;
+                metVillagers.add(npc.name);
+                document.getElementById('villagersCount').textContent = `${metVillagers.size}/${npcs.length}`;
+                document.getElementById('dialogue-name').textContent = npc.name;
+                document.getElementById('dialogue-role').textContent = npc.role;
+                document.getElementById('dialogue-text').textContent = npc.lines[npc.lineIndex];
+                dialogueBox.style.display = 'block';
+                if (document.pointerLockElement === renderer.domElement && document.exitPointerLock) {
+                    document.exitPointerLock();
                 }
+            } else {
+                npc.lineIndex = (npc.lineIndex + 1) % npc.lines.length;
+                document.getElementById('dialogue-text').textContent = npc.lines[npc.lineIndex];
+            }
+        }
+
+        function closeDialogue() {
+            activeNPC = null;
+            dialogueBox.style.display = 'none';
+        }
+
+        document.getElementById('next-line-btn').addEventListener('click', () => activeNPC && openOrAdvanceDialogue(activeNPC));
+        document.getElementById('close-dlg-btn').addEventListener('click', closeDialogue);
+
+        document.addEventListener('keydown', e => {
+            soundEngine.init();
+            if (e.code === 'Escape' && activeNPC) { closeDialogue(); return; }
+            if (e.code === 'KeyE') {
+                if (activeNPC) openOrAdvanceDialogue(activeNPC);
+                else if (nearbyNPC) openOrAdvanceDialogue(nearbyNPC);
                 return;
             }
-
             if (activeNPC) return;
-
-            switch (event.code) {
-                case 'KeyW': moveState.forward = true; break;
-                case 'KeyS': moveState.backward = true; break;
-                case 'KeyA': moveState.left = true; break;
-                case 'KeyD': moveState.right = true; break;
-                case 'ShiftLeft':
-                case 'ShiftRight': moveState.sprint = true; break;
-                case 'ArrowLeft': moveState.lookLeft = true; break;
-                case 'ArrowRight': moveState.lookRight = true; break;
-                case 'ArrowUp': moveState.lookUp = true; break;
-                case 'ArrowDown': moveState.lookDown = true; break;
-            }
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') moveState.forward = true;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') moveState.backward = true;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveState.left = true;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') moveState.right = true;
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') moveState.sprint = true;
+            if (e.code === 'Space' && player.grounded) { player.vy = 0.22; player.grounded = false; }
         });
 
-        document.addEventListener('keyup', (event) => {
-            switch (event.code) {
-                case 'KeyW': moveState.forward = false; break;
-                case 'KeyS': moveState.backward = false; break;
-                case 'KeyA': moveState.left = false; break;
-                case 'KeyD': moveState.right = false; break;
-                case 'ShiftLeft':
-                case 'ShiftRight': moveState.sprint = false; break;
-                case 'ArrowLeft': moveState.lookLeft = false; break;
-                case 'ArrowRight': moveState.lookRight = false; break;
-                case 'ArrowUp': moveState.lookUp = false; break;
-                case 'ArrowDown': moveState.lookDown = false; break;
-            }
+        document.addEventListener('keyup', e => {
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') moveState.forward = false;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') moveState.backward = false;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') moveState.left = false;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') moveState.right = false;
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') moveState.sprint = false;
         });
 
-        let isDragging = false;
-        let prevMouseX = 0;
-        let prevMouseY = 0;
-
-        renderer.domElement.addEventListener('mousedown', (e) => {
+        // Mouse & Touch Look
+        let draggingLook = false, prevX = 0, prevY = 0;
+        renderer.domElement.addEventListener('mousedown', e => {
             soundEngine.init();
             if (activeNPC) return;
-            triggerHandSwing();
-            isDragging = true;
-            prevMouseX = e.clientX;
-            prevMouseY = e.clientY;
-            if (renderer.domElement.requestPointerLock) {
-                renderer.domElement.requestPointerLock();
-            }
+            swingTimer = 0.24;
+            draggingLook = true;
+            prevX = e.clientX; prevY = e.clientY;
+            if (renderer.domElement.requestPointerLock) renderer.domElement.requestPointerLock();
         });
-
-        window.addEventListener('mouseup', () => {
-            isDragging = false;
-        });
-
-        window.addEventListener('mousemove', (e) => {
+        window.addEventListener('mouseup', () => { draggingLook = false; });
+        window.addEventListener('mousemove', e => {
             if (activeNPC) return;
             if (document.pointerLockElement === renderer.domElement) {
                 player.rotation -= e.movementX * 0.0025;
-                player.verticalRotation = Math.max(
-                    -Math.PI / 2.1,
-                    Math.min(Math.PI / 2.1, player.verticalRotation - e.movementY * 0.0025)
-                );
-            } else if (isDragging) {
-                const deltaX = e.clientX - prevMouseX;
-                const deltaY = e.clientY - prevMouseY;
-                prevMouseX = e.clientX;
-                prevMouseY = e.clientY;
-
-                player.rotation -= deltaX * 0.004;
-                player.verticalRotation = Math.max(
-                    -Math.PI / 2.1,
-                    Math.min(Math.PI / 2.1, player.verticalRotation - deltaY * 0.004)
-                );
+                player.verticalRotation = Math.max(-1.45, Math.min(1.45, player.verticalRotation - e.movementY * 0.0025));
+            } else if (draggingLook) {
+                player.rotation -= (e.clientX - prevX) * 0.004;
+                player.verticalRotation = Math.max(-1.45, Math.min(1.45, player.verticalRotation - (e.clientY - prevY) * 0.004));
+                prevX = e.clientX; prevY = e.clientY;
             }
         });
 
-        function resolveCollisions() {
+        let touchLookId = null, tPrevX = 0, tPrevY = 0;
+        renderer.domElement.addEventListener('touchstart', e => {
+            soundEngine.init();
+            if (activeNPC) return;
+            const t = e.changedTouches[0];
+            touchLookId = t.identifier;
+            tPrevX = t.clientX; tPrevY = t.clientY;
+        }, { passive: true });
+        renderer.domElement.addEventListener('touchmove', e => {
+            if (activeNPC) return;
+            for (const t of e.changedTouches) {
+                if (t.identifier === touchLookId) {
+                    player.rotation -= (t.clientX - tPrevX) * 0.0055;
+                    player.verticalRotation = Math.max(-1.45, Math.min(1.45, player.verticalRotation - (t.clientY - tPrevY) * 0.0055));
+                    tPrevX = t.clientX; tPrevY = t.clientY;
+                }
+            }
+        }, { passive: true });
+
+        // Mobile Touch Buttons
+        document.querySelectorAll('[data-move]').forEach(btn => {
+            const dir = btn.dataset.move;
+            btn.addEventListener('touchstart', e => { e.preventDefault(); soundEngine.init(); moveState[dir] = true; btn.classList.add('active'); });
+            btn.addEventListener('touchend', e => { e.preventDefault(); moveState[dir] = false; btn.classList.remove('active'); });
+        });
+        document.getElementById('touchSprintBtn').addEventListener('touchstart', e => { e.preventDefault(); moveState.sprint = !moveState.sprint; e.currentTarget.classList.toggle('active', moveState.sprint); });
+        document.getElementById('touchJumpBtn').addEventListener('touchstart', e => { e.preventDefault(); if (player.grounded) { player.vy = 0.22; player.grounded = false; } });
+        document.getElementById('touchTalkBtn').addEventListener('touchstart', e => { e.preventDefault(); if (activeNPC) openOrAdvanceDialogue(activeNPC); else if (nearbyNPC) openOrAdvanceDialogue(nearbyNPC); });
+
+        // HUD Buttons
+        document.getElementById('skyModeBtn').addEventListener('click', () => {
+            skyIdx = (skyIdx + 1) % SKY_MODES.length;
+            const m = SKY_MODES[skyIdx];
+            document.getElementById('skyModeBtn').textContent = m.label;
+            scene.fog.color.setHex(m.fog);
+            skyUniforms.topColor.value.setHex(m.top);
+            skyUniforms.midColor.value.setHex(m.mid);
+            skyUniforms.horizonColor.value.setHex(m.horizon);
+            skyUniforms.sunDirection.value.copy(m.sunDir);
+            sunLight.position.copy(m.sunDir).multiplyScalar(120);
+            sunLight.color.setHex(m.sunColor);
+            sunLight.intensity = m.sunInt;
+        });
+
+        document.getElementById('audioToggleBtn').addEventListener('click', () => {
+            soundEngine.init();
+            soundEngine.setMuted(!soundEngine.muted);
+            document.getElementById('audioToggleBtn').textContent = soundEngine.muted ? '🔇 Muted' : '🔊 Audio On';
+        });
+
+        const modelModal = document.getElementById('modelModal');
+        document.getElementById('onlineModelBtn').addEventListener('click', () => modelModal.classList.add('open'));
+        document.getElementById('cancelModelBtn').addEventListener('click', () => modelModal.classList.remove('open'));
+        document.getElementById('spawnModelBtn').addEventListener('click', () => {
+            const url = document.getElementById('modelUrlInput').value.trim();
+            const sc = parseFloat(document.getElementById('modelScaleInput').value) || 1;
+            modelModal.classList.remove('open');
+            if (!url || typeof THREE.GLTFLoader !== 'function') return;
+            const spawnX = player.position.x - Math.sin(player.rotation) * 5;
+            const spawnZ = player.position.z - Math.cos(player.rotation) * 5;
+            const spawnY = getTerrainHeight(spawnX, spawnZ);
+            new THREE.GLTFLoader().load(url, gltf => {
+                gltf.scene.position.set(spawnX, spawnY, spawnZ);
+                gltf.scene.scale.set(sc, sc, sc);
+                gltf.scene.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+                scene.add(gltf.scene);
+                showLandmarkToast('Online 3D Model Spawned');
+            }, undefined, () => {
+                showLandmarkToast('Could not load .GLB URL');
+            });
+        });
+
+        const audioModal = document.getElementById('audioModal');
+        document.getElementById('onlineAudioBtn').addEventListener('click', () => audioModal.classList.add('open'));
+        document.getElementById('closeAudioModalBtn').addEventListener('click', () => {
+            soundEngine.init();
+            soundEngine.setOnlineUrls(
+                document.getElementById('ambUrlInput').value.trim(),
+                document.getElementById('stepUrlInput').value.trim()
+            );
+            audioModal.classList.remove('open');
+        });
+
+        // Minimap Renderer
+        const mmCanvas = document.getElementById('minimap');
+        const mmCtx = mmCanvas.getContext('2d');
+        function drawMinimap() {
+            const w = mmCanvas.width, h = mmCanvas.height;
+            mmCtx.clearRect(0, 0, w, h);
+            mmCtx.fillStyle = 'rgba(18, 10, 24, 0.9)';
+            mmCtx.fillRect(0, 0, w, h);
+
+            const scale = 0.72;
+            const toX = wx => w / 2 + (wx - player.position.x) * scale;
+            const toY = wz => h / 2 + (wz - player.position.z) * scale;
+
+            // Lake
+            mmCtx.fillStyle = 'rgba(72, 202, 228, 0.55)';
+            mmCtx.beginPath();
+            mmCtx.arc(toX(24), toY(-30), 21 * scale, 0, Math.PI * 2);
+            mmCtx.fill();
+
+            // Houses
+            mmCtx.fillStyle = '#d98a2b';
+            houseSpecs.forEach(hs => mmCtx.fillRect(toX(hs.x) - 3, toY(hs.z) - 3, 6, 6));
+
+            // NPCs
+            mmCtx.fillStyle = '#4ade80';
+            npcs.forEach(n => {
+                mmCtx.beginPath();
+                mmCtx.arc(toX(n.group.position.x), toY(n.group.position.z), 3, 0, Math.PI * 2);
+                mmCtx.fill();
+            });
+
+            // Landmarks
+            mmCtx.fillStyle = '#ffd166';
+            LANDMARKS.forEach(l => {
+                mmCtx.fillRect(toX(l.x) - 2, toY(l.z) - 2, 4, 4);
+            });
+
+            // Player Arrow
+            mmCtx.save();
+            mmCtx.translate(w / 2, h / 2);
+            mmCtx.rotate(-player.rotation);
+            mmCtx.fillStyle = '#ffffff';
+            mmCtx.beginPath();
+            mmCtx.moveTo(0, -6);
+            mmCtx.lineTo(4, 5);
+            mmCtx.lineTo(-4, 5);
+            mmCtx.closePath();
+            mmCtx.fill();
+            mmCtx.restore();
+        }
+
+        function showLandmarkToast(name) {
+            const toast = document.getElementById('landmark-toast');
+            toast.textContent = `Discovered: ${name}!`;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        // ==========================================
+        // 6. MAIN LOOP
+        // ==========================================
+        let lastTime = performance.now(), elapsed = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const now = performance.now();
+            const dt = Math.min((now - lastTime) / 1000, 0.08);
+            lastTime = now;
+            elapsed += dt;
+
+            const speed = moveState.sprint ? player.sprintSpeed : player.walkSpeed;
+            let isMoving = false;
+            if (!activeNPC) {
+                if (moveState.forward) { player.position.x -= Math.sin(player.rotation) * speed; player.position.z -= Math.cos(player.rotation) * speed; isMoving = true; }
+                if (moveState.backward) { player.position.x += Math.sin(player.rotation) * speed; player.position.z += Math.cos(player.rotation) * speed; isMoving = true; }
+                if (moveState.left) { player.position.x -= Math.cos(player.rotation) * speed; player.position.z += Math.sin(player.rotation) * speed; isMoving = true; }
+                if (moveState.right) { player.position.x += Math.cos(player.rotation) * speed; player.position.z -= Math.sin(player.rotation) * speed; isMoving = true; }
+            }
+
+            player.position.x = Math.max(-240, Math.min(240, player.position.x));
+            player.position.z = Math.max(-240, Math.min(240, player.position.z));
+
             for (const c of colliders) {
-                const dx = player.position.x - c.x;
-                const dz = player.position.z - c.z;
-                const dist = Math.sqrt(dx * dx + dz * dz);
-                const minDist = player.radius + c.radius;
-                if (dist < minDist && dist > 0.0001) {
-                    const push = (minDist - dist) / dist;
+                const dx = player.position.x - c.x, dz = player.position.z - c.z;
+                const dist = Math.hypot(dx, dz);
+                if (dist < player.radius + c.radius && dist > 0.001) {
+                    const push = (player.radius + c.radius - dist) / dist;
                     player.position.x += dx * push;
                     player.position.z += dz * push;
                 }
             }
-        }
-
-        function handleGamepad() {
-            if (activeNPC) return false;
-            const gamepads = navigator.getGamepads ? navigator.getGamepads() : null;
-            if (!gamepads) return false;
-
-            const gamepad = Array.from(gamepads).find(gp => gp !== null);
-            if (!gamepad) return false;
-
-            const DEADZONE = 0.1;
-            let moved = false;
-            const speed = gamepad.buttons[0]?.pressed ? player.sprintSpeed : player.walkSpeed;
-
-            if (Math.abs(gamepad.axes[0]) > DEADZONE) {
-                const sideways = -gamepad.axes[0] * speed;
-                player.position.x -= Math.cos(player.rotation) * sideways;
-                player.position.z += Math.sin(player.rotation) * sideways;
-                moved = true;
-            }
-
-            if (Math.abs(gamepad.axes[1]) > DEADZONE) {
-                const forward = gamepad.axes[1] * speed;
-                player.position.x += Math.sin(player.rotation) * forward;
-                player.position.z += Math.cos(player.rotation) * forward;
-                moved = true;
-            }
-
-            if (Math.abs(gamepad.axes[2]) > DEADZONE) {
-                player.rotation -= gamepad.axes[2] * player.rotationSpeed;
-            }
-
-            if (Math.abs(gamepad.axes[3]) > DEADZONE) {
-                player.verticalRotation = Math.max(
-                    -Math.PI / 2.1,
-                    Math.min(Math.PI / 2.1, player.verticalRotation - gamepad.axes[3] * player.rotationSpeed)
-                );
-            }
-            return moved;
-        }
-
-        // ==========================================
-        // 8. MAIN LOOP & DEBUG HUD
-        // ==========================================
-        let lastTime = performance.now();
-        let elapsedTime = 0;
-        let fps = 0;
-
-        function updateDebug(inWater) {
-            const debugEl = document.getElementById('debug');
-            debugEl.textContent =
-`FPS: ${fps.toFixed(1)}
-Position: X ${player.position.x.toFixed(1)} | Y ${player.position.y.toFixed(1)} | Z ${player.position.z.toFixed(1)}
-Terrain:  ${inWater ? 'Shallow Water' : 'Sunset Valley'}
-Audio:    ${soundEngine.initialized ? 'Active' : 'Click screen to enable'}`;
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-
-            const currentTime = performance.now();
-            const rawDt = (currentTime - lastTime) / 1000;
-            if (rawDt < 0.016) return;
-
-            const dt = Math.min(rawDt, 0.1);
-            elapsedTime += dt;
-            fps = 1 / rawDt;
-            lastTime = currentTime;
-
-            const currentSpeed = moveState.sprint ? player.sprintSpeed : player.walkSpeed;
-            let isMoving = false;
-
-            if (!activeNPC) {
-                if (moveState.forward) {
-                    player.position.x -= Math.sin(player.rotation) * currentSpeed;
-                    player.position.z -= Math.cos(player.rotation) * currentSpeed;
-                    isMoving = true;
-                }
-                if (moveState.backward) {
-                    player.position.x += Math.sin(player.rotation) * currentSpeed;
-                    player.position.z += Math.cos(player.rotation) * currentSpeed;
-                    isMoving = true;
-                }
-                if (moveState.left) {
-                    player.position.x -= Math.cos(player.rotation) * currentSpeed;
-                    player.position.z += Math.sin(player.rotation) * currentSpeed;
-                    isMoving = true;
-                }
-                if (moveState.right) {
-                    player.position.x += Math.cos(player.rotation) * currentSpeed;
-                    player.position.z -= Math.sin(player.rotation) * currentSpeed;
-                    isMoving = true;
-                }
-
-                if (moveState.lookLeft) player.rotation += player.rotationSpeed;
-                if (moveState.lookRight) player.rotation -= player.rotationSpeed;
-                if (moveState.lookUp) {
-                    player.verticalRotation = Math.min(Math.PI / 2.1, player.verticalRotation + player.rotationSpeed);
-                }
-                if (moveState.lookDown) {
-                    player.verticalRotation = Math.max(-Math.PI / 2.1, player.verticalRotation - player.rotationSpeed);
-                }
-
-                if (handleGamepad()) isMoving = true;
-            }
-
-            player.position.x = Math.max(-220, Math.min(220, player.position.x));
-            player.position.z = Math.max(-220, Math.min(220, player.position.z));
-
-            resolveCollisions();
 
             const groundY = getTerrainHeight(player.position.x, player.position.z);
             const inWater = groundY < WATER_LEVEL;
-            const effectiveGround = Math.max(groundY, WATER_LEVEL - 0.35);
+            const floorY = Math.max(groundY, WATER_LEVEL - 0.35) + 1.7;
 
-            if (isMoving) {
-                player.bobTimer += dt * (moveState.sprint ? 13 : 9);
-            } else {
-                player.bobTimer = 0;
-            }
-            const headBob = isMoving ? Math.sin(player.bobTimer) * 0.06 : 0;
-
-            const targetEyeY = effectiveGround + 1.7 + headBob;
-            player.position.y += (targetEyeY - player.position.y) * 0.25;
-
-            let closest = null;
-            let closestDist = 3.6;
-
-            npcs.forEach(npc => {
-                npc.update(elapsedTime, player.position);
-                const dx = player.position.x - npc.group.position.x;
-                const dz = player.position.z - npc.group.position.z;
-                const dist = Math.sqrt(dx * dx + dz * dz);
-                if (dist < closestDist) {
-                    closest = npc;
-                    closestDist = dist;
+            if (!player.grounded) {
+                player.position.y += player.vy;
+                player.vy -= 0.012;
+                if (player.position.y <= floorY) {
+                    player.position.y = floorY;
+                    player.vy = 0;
+                    player.grounded = true;
                 }
+            } else {
+                if (isMoving) player.bobTimer += dt * (moveState.sprint ? 13 : 9);
+                const bob = isMoving ? Math.sin(player.bobTimer) * 0.06 : 0;
+                player.position.y += (floorY + bob - player.position.y) * 0.25;
+            }
+
+            // Landmarks & Zone Name
+            let activeZone = 'Sunset Pine Forest';
+            let discoveredCount = 0;
+            LANDMARKS.forEach(l => {
+                if (Math.hypot(player.position.x - l.x, player.position.z - l.z) < l.radius) {
+                    activeZone = l.name;
+                    if (!l.found) {
+                        l.found = true;
+                        showLandmarkToast(l.name);
+                    }
+                }
+                if (l.found) discoveredCount++;
+            });
+            document.getElementById('zoneName').textContent = activeZone;
+            document.getElementById('zoneCoords').textContent = `X ${player.position.x.toFixed(0)} | Z ${player.position.z.toFixed(0)}`;
+            document.getElementById('landmarksCount').textContent = `${discoveredCount}/${LANDMARKS.length}`;
+
+            // NPC proximity
+            let closest = null, bestD = 3.8;
+            npcs.forEach(npc => {
+                npc.update(elapsed, player.position);
+                const d = Math.hypot(player.position.x - npc.group.position.x, player.position.z - npc.group.position.z);
+                if (d < bestD) { bestD = d; closest = npc; }
+            });
+            nearbyNPC = closest;
+            const promptEl = document.getElementById('talk-prompt');
+            if (nearbyNPC && !activeNPC) {
+                promptEl.textContent = `Press E or Tap TALK: ${nearbyNPC.name}`;
+                promptEl.style.display = 'block';
+            } else {
+                promptEl.style.display = 'none';
+            }
+
+            // Animate clouds, campfires, fireflies
+            cloudMeshes.forEach(c => { c.position.x += 0.015; if (c.position.x > 180) c.position.x = -180; });
+            campLights.forEach((l, idx) => { l.intensity = 2.0 + Math.sin(elapsed * 9 + idx) * 0.35; });
+            fireflies.position.y = Math.sin(elapsed * 1.4) * 0.25;
+            lakeDucks.forEach(d => {
+                d.holder.position.x = d.baseX + Math.cos(elapsed * 0.4 + d.phase) * 1.6;
+                d.holder.position.z = d.baseZ + Math.sin(elapsed * 0.4 + d.phase) * 1.6;
+                d.holder.rotation.y = -(elapsed * 0.4 + d.phase);
             });
 
-            nearbyNPC = closest;
-            if (nearbyNPC && !activeNPC) {
-                talkPromptEl.textContent = `Press E to talk with ${nearbyNPC.name}`;
-                talkPromptEl.style.display = 'block';
-            } else {
-                talkPromptEl.style.display = 'none';
-            }
-
-            if (activeNPC) {
-                const dx = player.position.x - activeNPC.group.position.x;
-                const dz = player.position.z - activeNPC.group.position.z;
-                if (Math.sqrt(dx * dx + dz * dz) > 6.5) {
-                    closeDialogue();
-                }
-            }
-
             skyDome.position.copy(player.position);
-            soundEngine.update(dt, isMoving, moveState.sprint, inWater);
-            updateHandAnimation(dt, isMoving, moveState.sprint, elapsedTime);
+            soundEngine.update(dt, isMoving && player.grounded, moveState.sprint, inWater);
+            updateHandAnimation(dt, isMoving, moveState.sprint, elapsed);
 
             camera.position.copy(player.position);
             camera.rotation.set(0, 0, 0);
             camera.rotateY(player.rotation);
             camera.rotateX(player.verticalRotation);
 
-            updateDebug(inWater);
+            drawMinimap();
             renderer.render(scene, camera);
         }
 
